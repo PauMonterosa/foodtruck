@@ -1,0 +1,1255 @@
+const stores = ["Aldi", "Consum", "Bonpreu", "Lidl", "Bonarea"];
+const storeAliases = {
+  aldi: "Aldi",
+  consum: "Consum",
+  bonpreu: "Bonpreu",
+  "bon preu": "Bonpreu",
+  lidl: "Lidl",
+  bonarea: "Bonarea",
+  "bon area": "Bonarea"
+};
+
+const recipes = [
+  {
+    day: "Lunes",
+    name: "Bowl tibio de pollo, boniato y espinacas",
+    minutes: 35,
+    season: ["invierno", "otono"],
+    goal: ["balanced", "protein"],
+    reason: "Aguanta bien preparado y suma proteina sin complicar la semana.",
+    ingredients: [["Pechuga de pollo", 450, "g"], ["Boniato", 600, "g"], ["Espinacas", 200, "g"], ["Yogur natural", 125, "g"]],
+    macros: { kcal: 620, protein: 46, carbs: 58, fat: 19 }
+  },
+  {
+    day: "Martes",
+    name: "Lentejas rapidas con calabaza y huevo",
+    minutes: 30,
+    season: ["invierno", "otono"],
+    goal: ["balanced", "cheap"],
+    reason: "Barato, saciante y con ingredientes faciles de encontrar.",
+    ingredients: [["Lentejas cocidas", 500, "g"], ["Calabaza", 500, "g"], ["Huevos", 4, "ud"], ["Cebolla", 1, "ud"]],
+    macros: { kcal: 540, protein: 29, carbs: 64, fat: 17 }
+  },
+  {
+    day: "Miercoles",
+    name: "Tacos de merluza con col crujiente",
+    minutes: 25,
+    season: ["primavera", "verano", "invierno"],
+    goal: ["balanced", "light"],
+    reason: "Fresco, rapido y distinto sin pedir ingredientes raros.",
+    ingredients: [["Merluza", 400, "g"], ["Tortillas de maiz", 8, "ud"], ["Col", 300, "g"], ["Lima", 2, "ud"]],
+    macros: { kcal: 510, protein: 36, carbs: 57, fat: 14 }
+  },
+  {
+    day: "Jueves",
+    name: "Pasta integral con pesto de guisantes y ricotta",
+    minutes: 20,
+    season: ["primavera", "verano"],
+    goal: ["balanced", "cheap"],
+    reason: "Una cena expres con verdura escondida y buena energia.",
+    ingredients: [["Pasta integral", 360, "g"], ["Guisantes", 300, "g"], ["Ricotta", 200, "g"], ["Albahaca", 1, "manojo"]],
+    macros: { kcal: 690, protein: 30, carbs: 94, fat: 20 }
+  },
+  {
+    day: "Viernes",
+    name: "Arroz salteado con tofu, setas y naranja",
+    minutes: 30,
+    season: ["invierno", "primavera", "otono"],
+    goal: ["balanced", "light"],
+    reason: "Sabor original con productos de temporada y buena textura.",
+    ingredients: [["Tofu firme", 400, "g"], ["Arroz", 320, "g"], ["Setas", 350, "g"], ["Naranja", 2, "ud"]],
+    macros: { kcal: 610, protein: 28, carbs: 82, fat: 18 }
+  },
+  {
+    day: "Sabado",
+    name: "Shakshuka verde con garbanzos",
+    minutes: 35,
+    season: ["primavera", "verano", "otono"],
+    goal: ["balanced", "protein", "cheap"],
+    reason: "Plato de sarten unico, vistoso y muy nutritivo.",
+    ingredients: [["Garbanzos cocidos", 500, "g"], ["Huevos", 4, "ud"], ["Acelgas", 300, "g"], ["Pan integral", 1, "ud"]],
+    macros: { kcal: 590, protein: 31, carbs: 68, fat: 20 }
+  },
+  {
+    day: "Domingo",
+    name: "Crema de zanahoria asada con sardinas y semillas",
+    minutes: 45,
+    season: ["invierno", "otono"],
+    goal: ["light", "cheap"],
+    reason: "Ideal para dejar base hecha y aprovechar verdura economica.",
+    ingredients: [["Zanahoria", 800, "g"], ["Sardinas", 2, "latas"], ["Patata", 400, "g"], ["Semillas", 80, "g"]],
+    macros: { kcal: 480, protein: 25, carbs: 52, fat: 18 }
+  },
+  {
+    day: "Extra",
+    name: "Ensalada templada de alubias, tomate y caballa",
+    minutes: 18,
+    season: ["primavera", "verano"],
+    goal: ["protein", "cheap"],
+    reason: "Muy rapida y con buena densidad nutricional.",
+    ingredients: [["Alubias cocidas", 500, "g"], ["Tomate", 500, "g"], ["Caballa", 2, "latas"], ["Rucula", 100, "g"]],
+    macros: { kcal: 520, protein: 34, carbs: 50, fat: 18 }
+  },
+  {
+    day: "Extra",
+    name: "Curry suave de verduras, arroz y yogur",
+    minutes: 40,
+    season: ["invierno", "otono", "primavera"],
+    goal: ["balanced", "cheap"],
+    reason: "Perfecto para batch cooking y para usar verduras de temporada.",
+    ingredients: [["Arroz", 320, "g"], ["Calabacin", 450, "g"], ["Zanahoria", 400, "g"], ["Yogur natural", 125, "g"]],
+    macros: { kcal: 575, protein: 18, carbs: 92, fat: 14 }
+  },
+  {
+    day: "Extra",
+    name: "Frittata de patata, espinacas y queso fresco",
+    minutes: 28,
+    season: ["primavera", "verano", "otono", "invierno"],
+    goal: ["balanced", "protein", "cheap"],
+    reason: "Cena sencilla, rica en proteina y perfecta para aprovechar huevos.",
+    ingredients: [["Huevos", 5, "ud"], ["Patata", 450, "g"], ["Espinacas", 150, "g"], ["Queso fresco", 200, "g"]],
+    macros: { kcal: 560, protein: 36, carbs: 42, fat: 24 }
+  },
+  {
+    day: "Extra",
+    name: "Poke mediterraneo de garbanzos, atun y naranja",
+    minutes: 16,
+    season: ["primavera", "verano"],
+    goal: ["protein", "light"],
+    reason: "Muy rapido y fresco, con contraste dulce y salado.",
+    ingredients: [["Garbanzos cocidos", 400, "g"], ["Atun", 2, "latas"], ["Naranja", 2, "ud"], ["Rucula", 100, "g"]],
+    macros: { kcal: 505, protein: 38, carbs: 46, fat: 16 }
+  },
+  {
+    day: "Extra",
+    name: "Sopa miso de tofu, setas y arroz",
+    minutes: 22,
+    season: ["otono", "invierno", "primavera"],
+    goal: ["light", "balanced"],
+    reason: "Ligera, reconfortante y con buena saciedad.",
+    ingredients: [["Tofu firme", 300, "g"], ["Setas", 300, "g"], ["Arroz", 240, "g"], ["Espinacas", 150, "g"]],
+    macros: { kcal: 470, protein: 24, carbs: 62, fat: 13 }
+  },
+  {
+    day: "Extra",
+    name: "Piadina integral de pollo, col y salsa de yogur",
+    minutes: 18,
+    season: ["primavera", "verano", "otono"],
+    goal: ["protein", "balanced"],
+    reason: "Formato facil para llevar y muy adaptable.",
+    ingredients: [["Pechuga de pollo", 400, "g"], ["Pan integral", 2, "ud"], ["Col", 250, "g"], ["Yogur natural", 125, "g"]],
+    macros: { kcal: 610, protein: 44, carbs: 58, fat: 18 }
+  },
+  {
+    day: "Extra",
+    name: "Risotto rapido de calabaza, setas y ricotta",
+    minutes: 35,
+    season: ["otono", "invierno"],
+    goal: ["balanced"],
+    reason: "Cremoso sin complicarse y con producto de temporada.",
+    ingredients: [["Arroz", 320, "g"], ["Calabaza", 500, "g"], ["Setas", 250, "g"], ["Ricotta", 180, "g"]],
+    macros: { kcal: 650, protein: 23, carbs: 96, fat: 18 }
+  },
+  {
+    day: "Extra",
+    name: "Hamburguesa de alubias con ensalada crujiente",
+    minutes: 32,
+    season: ["primavera", "verano", "otono"],
+    goal: ["cheap", "balanced"],
+    reason: "Vegetal, economica y con textura potente.",
+    ingredients: [["Alubias cocidas", 500, "g"], ["Pan integral", 2, "ud"], ["Col", 250, "g"], ["Tomate", 250, "g"]],
+    macros: { kcal: 585, protein: 27, carbs: 82, fat: 16 }
+  }
+];
+
+recipes.push(
+  {
+    day: "Extra",
+    name: "Orzo cremoso de tomate, atun y albahaca",
+    minutes: 24,
+    season: ["primavera", "verano"],
+    goal: ["balanced", "cheap"],
+    reason: "Rapido, economico y con sabor mediterraneo.",
+    ingredients: [["Pasta integral", 320, "g"], ["Tomate", 450, "g"], ["Atun", 2, "latas"], ["Albahaca", 1, "manojo"]],
+    macros: { kcal: 615, protein: 36, carbs: 82, fat: 15 }
+  },
+  {
+    day: "Extra",
+    name: "Pollo especiado con arroz, col y lima",
+    minutes: 30,
+    season: ["primavera", "verano", "otono"],
+    goal: ["protein", "balanced"],
+    reason: "Alta proteina, buena saciedad y compra sencilla.",
+    ingredients: [["Pechuga de pollo", 480, "g"], ["Arroz", 300, "g"], ["Col", 250, "g"], ["Lima", 2, "ud"]],
+    macros: { kcal: 640, protein: 52, carbs: 74, fat: 12 }
+  },
+  {
+    day: "Extra",
+    name: "Garbanzos crujientes con boniato y yogur",
+    minutes: 34,
+    season: ["otono", "invierno", "primavera"],
+    goal: ["balanced", "cheap"],
+    reason: "Muy saciante y perfecto para preparar de mas.",
+    ingredients: [["Garbanzos cocidos", 500, "g"], ["Boniato", 500, "g"], ["Yogur natural", 125, "g"], ["Espinacas", 150, "g"]],
+    macros: { kcal: 590, protein: 26, carbs: 86, fat: 14 }
+  },
+  {
+    day: "Extra",
+    name: "Merluza al papillote con patata y calabacin",
+    minutes: 32,
+    season: ["primavera", "verano", "otono"],
+    goal: ["light", "protein"],
+    reason: "Ligero, limpio y muy facil de cocinar.",
+    ingredients: [["Merluza", 420, "g"], ["Patata", 450, "g"], ["Calabacin", 350, "g"], ["Lima", 1, "ud"]],
+    macros: { kcal: 495, protein: 42, carbs: 54, fat: 10 }
+  },
+  {
+    day: "Extra",
+    name: "Ensalada templada de pasta, ricotta y setas",
+    minutes: 22,
+    season: ["otono", "primavera"],
+    goal: ["balanced"],
+    reason: "Comoda para llevar y con textura cremosa.",
+    ingredients: [["Pasta integral", 340, "g"], ["Ricotta", 180, "g"], ["Setas", 300, "g"], ["Rucula", 100, "g"]],
+    macros: { kcal: 625, protein: 28, carbs: 88, fat: 18 }
+  },
+  {
+    day: "Extra",
+    name: "Tostadas de sardina, tomate y queso fresco",
+    minutes: 14,
+    season: ["primavera", "verano"],
+    goal: ["protein", "cheap", "light"],
+    reason: "Cena express con buena proteina y omega 3.",
+    ingredients: [["Pan integral", 2, "ud"], ["Sardinas", 2, "latas"], ["Tomate", 300, "g"], ["Queso fresco", 150, "g"]],
+    macros: { kcal: 520, protein: 38, carbs: 45, fat: 20 }
+  },
+  {
+    day: "Extra",
+    name: "Arroz meloso de lentejas, calabaza y especias",
+    minutes: 38,
+    season: ["otono", "invierno"],
+    goal: ["cheap", "balanced"],
+    reason: "Barato, completo y muy reconfortante.",
+    ingredients: [["Arroz", 280, "g"], ["Lentejas cocidas", 400, "g"], ["Calabaza", 450, "g"], ["Cebolla", 1, "ud"]],
+    macros: { kcal: 600, protein: 24, carbs: 104, fat: 9 }
+  },
+  {
+    day: "Extra",
+    name: "Wrap frio de tofu, naranja y rucula",
+    minutes: 12,
+    season: ["primavera", "verano"],
+    goal: ["light", "balanced"],
+    reason: "Muy rapido cuando no apetece cocinar.",
+    ingredients: [["Tofu firme", 300, "g"], ["Tortillas de maiz", 6, "ud"], ["Naranja", 2, "ud"], ["Rucula", 100, "g"]],
+    macros: { kcal: 530, protein: 27, carbs: 66, fat: 16 }
+  }
+);
+
+const recipePrep = {
+  "Bowl tibio de pollo, boniato y espinacas": ["Asa el boniato en dados con sal y especias.", "Marca el pollo a la plancha y corta en tiras.", "Sirve con espinacas y una salsa rapida de yogur."],
+  "Lentejas rapidas con calabaza y huevo": ["Sofrie cebolla y calabaza en dados.", "Anade lentejas cocidas y un poco de agua.", "Corona con huevo cocido o a la plancha."],
+  "Tacos de merluza con col crujiente": ["Cocina la merluza con lima y sal.", "Corta la col fina y aliña con yogur o lima.", "Rellena tortillas y sirve al momento."],
+  "Pasta integral con pesto de guisantes y ricotta": ["Cuece la pasta y reserva agua.", "Tritura guisantes con ricotta y albahaca.", "Mezcla con la pasta hasta que quede cremosa."],
+  "Arroz salteado con tofu, setas y naranja": ["Dora el tofu en dados.", "Saltea setas y anade arroz ya cocido.", "Termina con zumo y ralladura de naranja."],
+  "Shakshuka verde con garbanzos": ["Saltea acelgas con garbanzos.", "Abre huecos y casca los huevos.", "Tapa hasta que cuajen y acompana con pan."],
+  "Crema de zanahoria asada con sardinas y semillas": ["Asa zanahoria y patata.", "Tritura con agua caliente hasta textura crema.", "Sirve con sardinas y semillas por encima."],
+  "Ensalada templada de alubias, tomate y caballa": ["Lava alubias y corta tomate.", "Templa las alubias un minuto en sarten.", "Mezcla con caballa y rucula."],
+  "Curry suave de verduras, arroz y yogur": ["Saltea calabacin y zanahoria.", "Anade especias suaves y arroz cocido.", "Termina con yogur fuera del fuego."],
+  "Frittata de patata, espinacas y queso fresco": ["Cocina patata en laminas finas.", "Anade espinacas y huevo batido.", "Cuaja a fuego bajo y termina con queso fresco."],
+  "Poke mediterraneo de garbanzos, atun y naranja": ["Mezcla garbanzos, atun y naranja en dados.", "Anade rucula y aceite de oliva.", "Sirve frio con pimienta y lima si tienes."],
+  "Sopa miso de tofu, setas y arroz": ["Hierve agua con setas laminadas.", "Anade tofu y arroz cocido.", "Disuelve miso fuera del fuego para no amargar."],
+  "Piadina integral de pollo, col y salsa de yogur": ["Cocina el pollo en tiras.", "Mezcla col fina con yogur y sal.", "Rellena pan integral y tuesta vuelta y vuelta."],
+  "Risotto rapido de calabaza, setas y ricotta": ["Sofrie setas y calabaza en dados.", "Anade arroz y caldo poco a poco.", "Termina con ricotta para dar cremosidad."],
+  "Hamburguesa de alubias con ensalada crujiente": ["Machaca alubias con sal y especias.", "Forma hamburguesas y doralas.", "Sirve con pan, tomate y col."],
+  "Orzo cremoso de tomate, atun y albahaca": ["Cuece la pasta y reserva agua.", "Reduce tomate rallado en sarten.", "Mezcla con atun, albahaca y un poco de agua de coccion."],
+  "Pollo especiado con arroz, col y lima": ["Marina el pollo con especias y lima.", "Cocina a la plancha hasta dorar.", "Sirve con arroz y col aliñada."],
+  "Garbanzos crujientes con boniato y yogur": ["Asa boniato y garbanzos con especias.", "Prepara una salsa de yogur.", "Sirve sobre espinacas frescas."],
+  "Merluza al papillote con patata y calabacin": ["Corta patata y calabacin fino.", "Envuelve con merluza en papel de horno.", "Hornea o cocina tapado hasta que quede jugoso."],
+  "Ensalada templada de pasta, ricotta y setas": ["Cuece pasta integral.", "Saltea setas hasta dorar.", "Mezcla con ricotta y rucula al final."],
+  "Tostadas de sardina, tomate y queso fresco": ["Tuesta pan integral.", "Ralla tomate y extiende sobre el pan.", "Anade sardinas y queso fresco."],
+  "Arroz meloso de lentejas, calabaza y especias": ["Sofrie cebolla y calabaza.", "Anade arroz, lentejas y caldo.", "Cocina hasta textura melosa."],
+  "Wrap frio de tofu, naranja y rucula": ["Dora tofu o usalo frio si es ahumado.", "Corta naranja en gajos.", "Rellena tortillas con rucula y enrolla."]
+};
+
+const demoPrices = {
+  "Pechuga de pollo": { Aldi: 3.72, Consum: 3.95, Bonpreu: 4.18, Lidl: 3.65 },
+  Boniato: { Aldi: 1.82, Consum: 1.9, Bonpreu: 2.05, Lidl: 1.76 },
+  Espinacas: { Aldi: 1.39, Consum: 1.55, Bonpreu: 1.69, Lidl: 1.35 },
+  "Yogur natural": { Aldi: 0.89, Consum: 0.98, Bonpreu: 1.08, Lidl: 0.85 },
+  "Lentejas cocidas": { Aldi: 0.98, Consum: 1.12, Bonpreu: 1.2, Lidl: 0.95 },
+  Calabaza: { Aldi: 1.48, Consum: 1.52, Bonpreu: 1.74, Lidl: 1.42 },
+  Huevos: { Aldi: 2.19, Consum: 2.32, Bonpreu: 2.48, Lidl: 2.15 },
+  Cebolla: { Aldi: 0.9, Consum: 0.94, Bonpreu: 1.08, Lidl: 0.88 },
+  Merluza: { Aldi: 5.1, Consum: 5.35, Bonpreu: 5.72, Lidl: 4.98 },
+  "Tortillas de maiz": { Aldi: 1.75, Consum: 1.9, Bonpreu: 2.05, Lidl: 1.69 },
+  Col: { Aldi: 1.08, Consum: 1.2, Bonpreu: 1.28, Lidl: 1.04 },
+  Lima: { Aldi: 1.32, Consum: 1.42, Bonpreu: 1.55, Lidl: 1.26 },
+  "Pasta integral": { Aldi: 1.08, Consum: 1.2, Bonpreu: 1.38, Lidl: 1.05 },
+  Guisantes: { Aldi: 1.45, Consum: 1.58, Bonpreu: 1.72, Lidl: 1.39 },
+  Ricotta: { Aldi: 1.85, Consum: 1.98, Bonpreu: 2.15, Lidl: 1.78 },
+  Albahaca: { Aldi: 1.25, Consum: 1.38, Bonpreu: 1.5, Lidl: 1.2 },
+  "Tofu firme": { Aldi: 2.05, Consum: 2.28, Bonpreu: 2.45, Lidl: 1.99 },
+  Arroz: { Aldi: 1.18, Consum: 1.28, Bonpreu: 1.42, Lidl: 1.12 },
+  Setas: { Aldi: 2.18, Consum: 2.42, Bonpreu: 2.65, Lidl: 2.1 },
+  Naranja: { Aldi: 1.62, Consum: 1.74, Bonpreu: 1.92, Lidl: 1.58 },
+  "Garbanzos cocidos": { Aldi: 0.98, Consum: 1.1, Bonpreu: 1.22, Lidl: 0.95 },
+  Acelgas: { Aldi: 1.55, Consum: 1.7, Bonpreu: 1.88, Lidl: 1.49 },
+  "Pan integral": { Aldi: 1.25, Consum: 1.38, Bonpreu: 1.55, Lidl: 1.19 },
+  Zanahoria: { Aldi: 0.88, Consum: 0.98, Bonpreu: 1.08, Lidl: 0.84 },
+  Sardinas: { Aldi: 1.68, Consum: 1.82, Bonpreu: 1.96, Lidl: 1.62 },
+  Patata: { Aldi: 1.1, Consum: 1.22, Bonpreu: 1.34, Lidl: 1.08 },
+  Semillas: { Aldi: 1.82, Consum: 1.98, Bonpreu: 2.18, Lidl: 1.76 },
+  "Alubias cocidas": { Aldi: 1.02, Consum: 1.12, Bonpreu: 1.24, Lidl: 0.99 },
+  Tomate: { Aldi: 1.72, Consum: 1.86, Bonpreu: 2.05, Lidl: 1.68 },
+  Caballa: { Aldi: 1.85, Consum: 1.96, Bonpreu: 2.15, Lidl: 1.78 },
+  Rucula: { Aldi: 1.08, Consum: 1.22, Bonpreu: 1.38, Lidl: 1.05 },
+  Calabacin: { Aldi: 1.34, Consum: 1.48, Bonpreu: 1.66, Lidl: 1.28 },
+  "Queso fresco": { Aldi: 1.55, Consum: 1.72, Bonpreu: 1.9, Lidl: 1.49 },
+  Atun: { Aldi: 1.78, Consum: 1.92, Bonpreu: 2.12, Lidl: 1.72 }
+};
+
+const days = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
+
+const defaultMacroProfile = {
+  sex: "female",
+  age: 28,
+  height: 170,
+  weight: 68,
+  activity: 1.375,
+  goalOffset: 0,
+  calories: 2100,
+  protein: 120,
+  carbs: 250,
+  fat: 70
+};
+
+const sampleProducts = [
+  { barcode: "8410000000011", name: "Yogur natural alto en proteina", kcal: 74, protein: 10, sugar: 4, satFat: 0.5, fiber: 0, price: 1.29 },
+  { barcode: "8410000000028", name: "Crema de cacahuete 100%", kcal: 620, protein: 27, sugar: 5, satFat: 8, fiber: 7, price: 2.99 }
+];
+
+const fallbackOnlineMeals = [
+  { name: "Salmon glaseado con naranja y arroz", category: "Pescado", area: "Fusion", image: "", prep: ["Dora el salmon.", "Reduce zumo de naranja.", "Sirve con arroz y verduras."] },
+  { name: "Cuscus de pollo, zanahoria y yogur", category: "Pollo", area: "Mediterraneo", image: "", prep: ["Hidrata el cuscus.", "Saltea pollo y zanahoria.", "Termina con salsa de yogur."] },
+  { name: "Noodles de tofu con setas y lima", category: "Vegetal", area: "Asiatico", image: "", prep: ["Cuece noodles.", "Dora tofu y setas.", "Aliña con lima y soja."] },
+  { name: "Tortilla abierta de espinacas y ricotta", category: "Huevos", area: "Rapido", image: "", prep: ["Bate huevos.", "Anade espinacas.", "Termina con ricotta."] },
+  { name: "Ensalada de lentejas, tomate y caballa", category: "Legumbre", area: "Verano", image: "", prep: ["Lava lentejas.", "Corta tomate.", "Mezcla con caballa y aliño."] },
+  { name: "Crema fria de zanahoria con semillas", category: "Ligero", area: "Temporada", image: "", prep: ["Cuece zanahoria.", "Tritura con yogur.", "Sirve con semillas."] }
+];
+
+const state = {
+  checked: readJson("checkedItems", {}),
+  postcode: localStorage.getItem("postcode") || "",
+  budget: localStorage.getItem("budget") || "60",
+  menuOffset: Number(localStorage.getItem("menuOffset") || "0"),
+  macros: readJson("macroProfile", defaultMacroProfile),
+  products: readJson("products", sampleProducts),
+  priceOverrides: readJson("priceOverrides", {}),
+  nearbyStores: readJson("nearbyStores", [])
+};
+
+let cameraStream = null;
+let scanTimer = null;
+let onlineMeals = [];
+let currentMenu = [];
+let currentOnlineIdeas = [];
+
+const formatCurrency = value =>
+  new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(value || 0);
+
+function readJson(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function numberFromInput(id, fallback = 0) {
+  const value = document.querySelector(id).value.replace(",", ".");
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function priceForStore(itemName, store) {
+  const override = state.priceOverrides[itemName]?.[store];
+  if (Number.isFinite(override)) return override;
+  const direct = demoPrices[itemName]?.[store];
+  if (Number.isFinite(direct)) return direct;
+  if (store === "Bonarea" && demoPrices[itemName]) {
+    const values = Object.values(demoPrices[itemName]).filter(Number.isFinite);
+    if (values.length) {
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+      return Math.round(average * 0.97 * 100) / 100;
+    }
+  }
+  return undefined;
+}
+
+function savePriceOverride(itemName, store, price) {
+  if (!state.priceOverrides[itemName]) state.priceOverrides[itemName] = {};
+  if (Number.isFinite(price)) {
+    state.priceOverrides[itemName][store] = price;
+  } else {
+    delete state.priceOverrides[itemName][store];
+  }
+  localStorage.setItem("priceOverrides", JSON.stringify(state.priceOverrides));
+  renderApp();
+}
+
+function currentSeason() {
+  const month = new Date().getMonth() + 1;
+  if ([12, 1, 2].includes(month)) return "invierno";
+  if ([3, 4, 5].includes(month)) return "primavera";
+  if ([6, 7, 8].includes(month)) return "verano";
+  return "otono";
+}
+
+function recipeCost(recipe) {
+  return recipe.ingredients.reduce((sum, [name]) => sum + bestPriceFor(name).price, 0);
+}
+
+function scoreRecipe(recipe) {
+  const maxMinutes = Number(document.querySelector("#timeFilter").value);
+  const goal = document.querySelector("#goalFilter").value;
+  const season = currentSeason();
+  const targetCalories = state.macros.calories || defaultMacroProfile.calories;
+  const targetProtein = state.macros.protein || defaultMacroProfile.protein;
+  const budget = Number(state.budget) || 60;
+  const dailyBudget = budget / 7;
+  let score = 50;
+
+  if (recipe.minutes <= maxMinutes) score += 18;
+  else score -= Math.min(18, (recipe.minutes - maxMinutes) * 1.2);
+  if (recipe.season.includes(season)) score += 14;
+  if (recipe.goal.includes(goal)) score += 16;
+  if (goal === "protein") score += Math.min(14, recipe.macros.protein / 4);
+  if (goal === "light") score += recipe.macros.kcal <= targetCalories * 0.32 ? 12 : -8;
+  if (goal === "cheap") score += recipeCost(recipe) <= dailyBudget ? 14 : -10;
+  if (goal === "balanced") {
+    const kcalDistance = Math.abs(recipe.macros.kcal - targetCalories * 0.32);
+    score += Math.max(-8, 12 - kcalDistance / 35);
+  }
+  score += Math.min(8, recipe.macros.protein / Math.max(1, targetProtein) * 18);
+  score -= Math.max(0, recipeCost(recipe) - dailyBudget) * 1.2;
+
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function recipeDecision(recipe) {
+  const parts = [];
+  if (recipe.minutes <= Number(document.querySelector("#timeFilter").value)) parts.push("encaja con tu tiempo");
+  if (recipe.season.includes(currentSeason())) parts.push("usa temporada");
+  if (recipe.goal.includes(document.querySelector("#goalFilter").value)) parts.push("respeta tu objetivo");
+  if (recipeCost(recipe) <= (Number(state.budget) || 60) / 7) parts.push("mantiene el presupuesto");
+  return parts.length ? `Elegido porque ${parts.join(", ")}.` : "Incluido para aportar variedad al menu.";
+}
+
+function filteredRecipes() {
+  const scored = recipes
+    .map(recipe => ({
+      ...recipe,
+      score: scoreRecipe(recipe),
+      prep: recipePrep[recipe.name] || ["Prepara los ingredientes.", "Cocina la base principal.", "Ajusta sal, sirve y guarda una racion si sobra."]
+    }))
+    .sort((a, b) => b.score - a.score || a.minutes - b.minutes);
+  const top = scored.slice(0, 14);
+  const rotated = rotate(top, state.menuOffset);
+  return rotated.slice(0, 7).map((recipe, index) => ({
+    ...recipe,
+    day: days[index],
+    reason: recipeDecision(recipe)
+  }));
+}
+
+function rotate(list, offset) {
+  if (!list.length) return list;
+  const start = offset % list.length;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
+function aggregateIngredients(menu) {
+  const items = new Map();
+  menu.forEach(recipe => {
+    recipe.ingredients.forEach(([name, amount, unit]) => {
+      const current = items.get(name) || { name, amount: 0, unit, recipes: [] };
+      current.amount += amount;
+      current.recipes.push(recipe.day);
+      items.set(name, current);
+    });
+  });
+  return [...items.values()];
+}
+
+function bestPriceFor(itemName) {
+  const entries = stores
+    .map(store => [store, priceForStore(itemName, store)])
+    .filter(([, price]) => Number.isFinite(price));
+  if (!entries.length) return { store: "Pendiente", price: 0 };
+  const [store, price] = entries.sort((a, b) => a[1] - b[1])[0];
+  return { store, price };
+}
+
+function weeklyMacros(menu) {
+  return menu.reduce((total, recipe) => ({
+    kcal: total.kcal + recipe.macros.kcal,
+    protein: total.protein + recipe.macros.protein,
+    carbs: total.carbs + recipe.macros.carbs,
+    fat: total.fat + recipe.macros.fat
+  }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+}
+
+function calculateBmr(profile) {
+  const base = 10 * profile.weight + 6.25 * profile.height - 5 * profile.age;
+  return Math.round(profile.sex === "male" ? base + 5 : base - 161);
+}
+
+function calculateMacroProfile() {
+  const profile = {
+    sex: document.querySelector("#sexInput").value,
+    age: numberFromInput("#ageInput", defaultMacroProfile.age),
+    height: numberFromInput("#heightInput", defaultMacroProfile.height),
+    weight: numberFromInput("#weightInput", defaultMacroProfile.weight),
+    activity: numberFromInput("#activityInput", defaultMacroProfile.activity),
+    goalOffset: numberFromInput("#macroGoalInput", 0)
+  };
+  const bmr = calculateBmr(profile);
+  const calories = Math.round(bmr * profile.activity + profile.goalOffset);
+  const protein = Math.round(profile.weight * 1.8);
+  const fat = Math.round((calories * 0.28) / 9);
+  const carbs = Math.round((calories - protein * 4 - fat * 9) / 4);
+  return { ...profile, bmr, calories, protein, carbs: Math.max(0, carbs), fat };
+}
+
+function loadMacroForm() {
+  const macro = state.macros;
+  document.querySelector("#sexInput").value = macro.sex || "female";
+  document.querySelector("#ageInput").value = macro.age || "";
+  document.querySelector("#heightInput").value = macro.height || "";
+  document.querySelector("#weightInput").value = macro.weight || "";
+  document.querySelector("#activityInput").value = String(macro.activity || 1.375);
+  document.querySelector("#macroGoalInput").value = String(macro.goalOffset || 0);
+  document.querySelector("#proteinLimitInput").value = macro.protein || "";
+  document.querySelector("#carbLimitInput").value = macro.carbs || "";
+  document.querySelector("#fatLimitInput").value = macro.fat || "";
+}
+
+function saveMacroProfile() {
+  const calculated = calculateMacroProfile();
+  state.macros = {
+    ...calculated,
+    protein: numberFromInput("#proteinLimitInput", calculated.protein),
+    carbs: numberFromInput("#carbLimitInput", calculated.carbs),
+    fat: numberFromInput("#fatLimitInput", calculated.fat)
+  };
+  localStorage.setItem("macroProfile", JSON.stringify(state.macros));
+  loadMacroForm();
+  renderApp();
+}
+
+function macroBar(label, used, target, unit) {
+  const percent = target ? Math.round((used / target) * 100) : 0;
+  const stateClass = percent > 110 ? "bad" : percent > 95 ? "warn" : "";
+  return `
+    <div class="bar-row">
+      <header><span>${label}</span><span>${Math.round(used)} / ${Math.round(target)} ${unit}</span></header>
+      <div class="bar-track"><div class="bar-fill ${stateClass}" style="--value:${Math.min(percent, 120)}%"></div></div>
+    </div>
+  `;
+}
+
+function productScore(product) {
+  let score = 72;
+  score += Math.min(18, (product.protein || 0) * 1.4);
+  score += Math.min(10, (product.fiber || 0) * 2);
+  score -= Math.max(0, ((product.kcal || 0) - 220) / 12);
+  score -= (product.sugar || 0) * 1.6;
+  score -= (product.satFat || 0) * 3;
+  score -= Math.max(0, ((product.price || 0) - 2) * 3);
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function scoreLetter(score) {
+  if (score >= 85) return "A";
+  if (score >= 70) return "B";
+  if (score >= 55) return "C";
+  if (score >= 40) return "D";
+  return "E";
+}
+
+function renderMenu(menu) {
+  currentMenu = menu;
+  document.querySelector("#menuOverview").innerHTML = menu.map(recipe => `
+    <article class="day-chip">
+      <span>${recipe.day}</span>
+      <strong>${recipe.name}</strong>
+    </article>
+  `).join("");
+
+  document.querySelector("#weekMenu").innerHTML = menu.map(recipe => `
+    <article class="dish-card">
+      <div class="dish-date">
+        <div class="dish-day">${recipe.day}</div>
+        <strong>${recipe.minutes}</strong>
+        <span>min</span>
+      </div>
+      <div class="dish-main">
+        <div class="dish-header">
+          <div>
+            <h3>${recipe.name}</h3>
+            <p class="muted">${recipe.reason}</p>
+          </div>
+          <span class="dish-score">${recipe.score}/100</span>
+        </div>
+        <div class="pill-row">
+          ${recipe.ingredients.map(([name]) => `<span class="pill">${name}</span>`).join("")}
+        </div>
+        <ol class="prep-list">
+          ${recipe.prep.slice(0, 3).map(step => `<li>${step}</li>`).join("")}
+        </ol>
+        <div class="macro-grid">
+          <div class="macro"><strong>${recipe.macros.kcal}</strong><span>kcal</span></div>
+          <div class="macro"><strong>${recipe.macros.protein}g</strong><span>prot</span></div>
+          <div class="macro"><strong>${recipe.macros.carbs}g</strong><span>carb</span></div>
+          <div class="macro"><strong>${recipe.macros.fat}g</strong><span>grasa</span></div>
+        </div>
+        <button class="prep-toggle" type="button" data-recipe-index="${menu.indexOf(recipe)}">Ver preparación →</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function expandPrepSteps(recipe) {
+  const base = recipe.prep?.length ? [...recipe.prep] : [
+    "Prepara todos los ingredientes y deja las cantidades medidas.",
+    "Cocina la base principal del plato.",
+    "Ajusta sal, textura y sirve al momento."
+  ];
+  const additions = [
+    "Prepara una guarnicion simple con los ingredientes restantes.",
+    "Comprueba el punto de coccion antes de emplatar.",
+    "Sirve el plato y guarda una racion si quieres adelantar la semana."
+  ];
+  return [...base, ...additions].slice(0, 6);
+}
+
+function renderRecipeDetail(recipe) {
+  const cost = recipeCost(recipe);
+  const store = recipe.ingredients.map(([name]) => bestPriceFor(name).store)
+    .sort((a, b) => a.localeCompare(b))[0] || "Bonpreu";
+  const steps = expandPrepSteps(recipe);
+  document.querySelector("#recipeDetailContent").innerHTML = `
+    <header class="detail-header">
+      <h1 class="detail-title">${recipe.name}</h1>
+      <div class="detail-meta">
+        <span>${recipe.minutes} min</span>
+        <span>·</span>
+        <strong>${formatCurrency(cost)}</strong>
+        <span>·</span>
+        <span class="store-badge">${store}</span>
+        <span class="detail-score">${recipe.score}</span>
+      </div>
+    </header>
+
+    <section class="detail-macros">
+      <h2>Macros por ración</h2>
+      <div class="detail-macro-grid">
+        <div class="detail-macro"><strong>${recipe.macros.kcal}</strong><span>kcal</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.protein}g</strong><span>proteína</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.carbs}g</strong><span>carbos</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.fat}g</strong><span>grasa</span></div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2>Ingredientes</h2>
+      <ul class="ingredient-list">
+        ${recipe.ingredients.map(([name, amount, unit]) => `<li>${amount}${unit === "ud" || unit === "latas" || unit === "manojo" ? ` ${unit}` : unit} ${name.toLowerCase()}</li>`).join("")}
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2>Preparación</h2>
+      <ol class="step-list">
+        ${steps.map((step, index) => `<li><span>${index + 1}</span><p>${step}</p></li>`).join("")}
+      </ol>
+    </section>
+  `;
+}
+
+function renderOnlineMeals(meals) {
+  const panel = document.querySelector("#onlineMealsPanel");
+  const list = document.querySelector("#onlineMealsList");
+  panel.hidden = false;
+  list.innerHTML = meals.map(meal => `
+    <article class="dish-card online-idea-card">
+      <div class="dish-date">
+        <div class="dish-day">${meal.minutes} min</div>
+        <strong>${meal.score}</strong>
+        <span>score</span>
+      </div>
+      <div class="dish-main">
+        <div class="dish-header">
+          <div>
+            <h3>${meal.name}</h3>
+            <p class="muted">${meal.reason}</p>
+          </div>
+          <span class="dish-score">${meal.score}/100</span>
+        </div>
+        <div class="pill-row">
+          ${meal.ingredients.map(([name]) => `<span class="pill">${name}</span>`).join("")}
+        </div>
+        <div class="macro-grid">
+          <div class="macro"><strong>${meal.macros.kcal}</strong><span>kcal</span></div>
+          <div class="macro"><strong>${meal.macros.protein}g</strong><span>prot</span></div>
+          <div class="macro"><strong>${meal.macros.carbs}g</strong><span>carb</span></div>
+          <div class="macro"><strong>${meal.macros.fat}g</strong><span>grasa</span></div>
+        </div>
+        <button class="prep-toggle online-prep-toggle" type="button" data-online-index="${meals.indexOf(meal)}">Ver preparación →</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function summarizeInstructions(text = "") {
+  return text
+    .replace(/\r/g, "")
+    .split(/\n|\. /)
+    .map(step => step.trim().replace(/\.$/, ""))
+    .filter(step => step.length > 18)
+    .slice(0, 3);
+}
+
+async function loadOnlineMeals() {
+  const status = document.querySelector("#onlineMealsStatus");
+  status.textContent = "Seleccionando ideas compatibles...";
+  const selectedNames = new Set(currentMenu.map(recipe => recipe.name));
+  currentOnlineIdeas = recipes
+    .filter(recipe => !selectedNames.has(recipe.name))
+    .map(recipe => ({
+      ...recipe,
+      score: scoreRecipe(recipe),
+      prep: recipePrep[recipe.name] || ["Prepara ingredientes.", "Cocina la base.", "Sirve y ajusta sal."],
+      reason: recipeDecision(recipe)
+    }))
+    .sort((a, b) => b.score - a.score || a.minutes - b.minutes)
+    .slice(0, 5);
+  renderOnlineMeals(currentOnlineIdeas);
+  status.textContent = "Ideas filtradas por tus macros, tiempo y presupuesto.";
+}
+
+function renderShopping(menu) {
+  const items = aggregateIngredients(menu);
+  const groups = {
+    "Pescado y carne": ["Pechuga de pollo", "Merluza", "Sardinas", "Caballa", "Atun"],
+    "Verduras y hortalizas": ["Boniato", "Espinacas", "Calabaza", "Cebolla", "Col", "Lima", "Setas", "Naranja", "Acelgas", "Zanahoria", "Tomate", "Rucula", "Calabacin"],
+    "Legumbres y cereales": ["Lentejas cocidas", "Tortillas de maiz", "Pasta integral", "Guisantes", "Arroz", "Garbanzos cocidos", "Pan integral", "Alubias cocidas"],
+    "Otros": ["Yogur natural", "Huevos", "Ricotta", "Albahaca", "Tofu firme", "Patata", "Semillas", "Queso fresco"]
+  };
+  const rendered = Object.entries(groups).map(([groupName, names]) => {
+    const groupItems = items.filter(item => names.includes(item.name));
+    if (!groupItems.length) return "";
+    return `
+      <h2 class="shopping-group-title">${groupName}</h2>
+      <div class="shopping-group">
+        ${groupItems.map(item => {
+          const checked = state.checked[item.name] ? "checked" : "";
+          const best = bestPriceFor(item.name);
+          return `
+            <label class="shopping-item">
+              <input type="checkbox" data-item="${item.name}" ${checked}>
+              <span>
+                <strong>${item.name}</strong>
+                <span class="shopping-meta">${item.amount} ${item.unit}</span>
+              </span>
+              <span class="store-badge">${best.store}</span>
+              <strong>${formatCurrency(best.price)}</strong>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }).join("");
+  const checkedCount = items.filter(item => state.checked[item.name]).length;
+  const total = items.reduce((sum, item) => sum + bestPriceFor(item.name).price, 0);
+  document.querySelector("#shoppingList").innerHTML = `
+    <section class="panel">
+      <div class="section-head">
+        <span>${checkedCount} de ${items.length} productos</span>
+        <strong>Total estimado ${formatCurrency(total)}</strong>
+      </div>
+      <div class="mini-progress"><span style="width:${items.length ? checkedCount / items.length * 100 : 0}%"></span></div>
+    </section>
+    ${rendered}
+  `;
+}
+
+function renderPrices(menu) {
+  const items = aggregateIngredients(menu);
+  document.querySelector("#priceTable").innerHTML = items.map(item => {
+    const best = bestPriceFor(item.name);
+    const prices = stores.map(store => {
+      const price = priceForStore(item.name, store);
+      const value = Number.isFinite(price) ? price.toFixed(2) : "";
+      return `
+        <label class="store-price ${store === best.store ? "best" : ""}">
+          <span>${store}</span>
+          <input class="price-input" data-item="${item.name}" data-store="${store}" inputmode="decimal" value="${value}" placeholder="-">
+        </label>
+      `;
+    }).join("");
+    return `
+      <div class="price-row">
+        <div>
+          <strong>${item.name}</strong>
+          <div class="store-prices">${prices}</div>
+        </div>
+        <span class="store-badge">${best.store}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderNearbyStores() {
+  const detected = state.nearbyStores.length ? state.nearbyStores : stores.map((name, index) => ({
+    name,
+    distance: null,
+    source: index === 4 ? "Anadido manualmente" : "Base local"
+  }));
+
+  const chips = document.querySelector("#nearbyStoreChips");
+  if (chips) {
+    chips.innerHTML = detected.slice(0, 8)
+      .map(store => `<span>${store.name}</span>`)
+      .join("");
+  }
+
+  const list = document.querySelector("#nearbyStoresList");
+  if (!list) return;
+  list.innerHTML = detected.slice(0, 10).map(store => `
+    <div class="nearby-store">
+      <div>
+        <strong>${store.name}</strong>
+        <span>${store.distance ? `${store.distance} m` : store.source || "Pendiente de ubicacion"}</span>
+      </div>
+      <span class="store-badge">${store.matched ? "Detectado" : "Local"}</span>
+    </div>
+  `).join("");
+}
+
+function renderDashboard(menu) {
+  const items = aggregateIngredients(menu);
+  const total = items.reduce((sum, item) => sum + bestPriceFor(item.name).price, 0);
+  const budget = Number(state.budget) || 0;
+  const remaining = budget - total;
+  const storeCounts = items.reduce((counts, item) => {
+    const store = bestPriceFor(item.name).store;
+    counts[store] = (counts[store] || 0) + 1;
+    return counts;
+  }, {});
+  const mainStore = Object.entries(storeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Pendiente";
+  const macros = weeklyMacros(menu);
+  const daily = {
+    kcal: macros.kcal / 7,
+    protein: macros.protein / 7,
+    carbs: macros.carbs / 7,
+    fat: macros.fat / 7
+  };
+  const avgScore = Math.round(menu.reduce((sum, recipe) => sum + recipe.score, 0) / menu.length);
+  const macroText = `${Math.round(daily.kcal)} kcal · ${Math.round(daily.protein)}P · ${Math.round(daily.carbs)}C · ${Math.round(daily.fat)}G`;
+  const firstCost = recipeCost(menu[0]);
+  const firstStore = menu[0].ingredients.map(([name]) => bestPriceFor(name).store)
+    .sort((a, b) => a.localeCompare(b))[0] || "Consum";
+
+  document.querySelector("#summaryCards").innerHTML = `
+    <div class="summary-tile"><span>Coste estimado semana</span><strong>${formatCurrency(total)}</strong></div>
+    <div class="summary-tile"><span>Tienda sugerida</span><strong>${mainStore}</strong></div>
+    <div class="summary-tile"><span>Margen estimado</span><strong>${formatCurrency(remaining)}</strong></div>
+  `;
+
+  document.querySelector("#macroBars").innerHTML = [
+    macroBar("Calorias", daily.kcal, state.macros.calories || 1, "kcal"),
+    macroBar("Proteina", daily.protein, state.macros.protein || 1, "g"),
+    macroBar("Carbohidratos", daily.carbs, state.macros.carbs || 1, "g"),
+    macroBar("Grasa", daily.fat, state.macros.fat || 1, "g")
+  ].join("");
+
+  document.querySelector("#weeklyTotal").textContent = formatCurrency(total);
+  document.querySelector("#bestStore").textContent = `Mejor cesta por unidades: ${mainStore}`;
+  document.querySelector("#targetCalories").textContent = `${Math.round(daily.kcal)}`;
+  document.querySelector("#macroStatus").textContent = `${Math.round(daily.protein)}g prot · ${Math.round(daily.carbs)}g carbs · ${Math.round(daily.fat)}g grasa`;
+  document.querySelector("#todayDish").textContent = menu[0].name;
+  document.querySelector("#todayReason").textContent = `"${menu[0].reason}"`;
+  document.querySelector("#seasonText").textContent = `Temporada: ${currentSeason()}`;
+  document.querySelector("#nearbyCount").textContent = state.nearbyStores.length || stores.length;
+  document.querySelector("#avgScore").innerHTML = `${avgScore}<small>/100</small>`;
+  document.querySelector("#avgScoreBar").style.width = `${avgScore}%`;
+  document.querySelector("#macroScoreBar").style.width = `${Math.min(100, Math.round((daily.protein / (state.macros.protein || 120)) * 100))}%`;
+  document.querySelector("#heroCost").textContent = `$ ${firstCost.toFixed(2)}€`;
+  document.querySelector("#heroMacros").textContent = macroText;
+  document.querySelector("#heroStore").textContent = firstStore;
+  document.querySelector("#weekDots").innerHTML = days.map((day, index) => `
+    <div class="week-dot ${index < 4 ? "done" : ""}">
+      <span>${day[0]}</span>
+      <strong>${index < 4 ? "✓" : index + 1}</strong>
+    </div>
+  `).join("");
+  renderNearbyStores();
+}
+
+function renderMacroResult() {
+  const calculated = calculateMacroProfile();
+  document.querySelector("#macroResult").innerHTML = `
+    <div class="macro-rings">
+      <div class="macro-ring" style="--ring:82%;--ring-color:#7e57c2">
+        <strong>${calculated.calories}</strong>
+        <span>kcal</span>
+      </div>
+      <div class="macro-ring" style="--ring:74%;--ring-color:#48b47b">
+        <strong>${calculated.protein}g</strong>
+        <span>proteina</span>
+      </div>
+      <div class="macro-ring" style="--ring:68%;--ring-color:#f2a65a">
+        <strong>${calculated.carbs}g</strong>
+        <span>carbos</span>
+      </div>
+      <div class="macro-ring" style="--ring:58%;--ring-color:#f06f8d">
+        <strong>${calculated.fat}g</strong>
+        <span>grasa</span>
+      </div>
+    </div>
+    <p class="muted">TMB estimada: ${calculated.bmr} kcal. Objetivos calculados con actividad y objetivo seleccionados.</p>
+  `;
+}
+
+function renderProducts() {
+  const preview = getProductFromForm();
+  const score = productScore(preview);
+  const letter = scoreLetter(score);
+  document.querySelector("#productScorePreview").innerHTML = `
+    <span class="score-badge score-${letter.toLowerCase()}">Score ${letter} | ${score}/100</span>
+    <p class="muted">El score premia proteina y fibra, y penaliza exceso de calorias, azucar, grasa saturada y precio alto.</p>
+  `;
+  document.querySelector("#productList").innerHTML = state.products.map(product => {
+    const itemScore = productScore(product);
+    const itemLetter = scoreLetter(itemScore);
+    return `
+      <div class="product-item">
+        <div>
+          <strong>${product.name}</strong>
+          <div class="product-meta">${product.barcode} | ${product.kcal || 0} kcal | ${product.protein || 0} g proteina | ${formatCurrency(product.price)}</div>
+        </div>
+        <span class="score-badge score-${itemLetter.toLowerCase()}">${itemLetter} ${itemScore}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function getProductFromForm() {
+  return {
+    barcode: document.querySelector("#barcodeInput").value.trim(),
+    name: document.querySelector("#productNameInput").value.trim() || "Producto sin nombre",
+    kcal: numberFromInput("#productKcalInput"),
+    protein: numberFromInput("#productProteinInput"),
+    sugar: numberFromInput("#productSugarInput"),
+    satFat: numberFromInput("#productSatFatInput"),
+    fiber: numberFromInput("#productFiberInput"),
+    price: numberFromInput("#productPriceInput")
+  };
+}
+
+function saveProduct(event) {
+  event.preventDefault();
+  const product = getProductFromForm();
+  const existingIndex = state.products.findIndex(item => item.barcode === product.barcode);
+  if (existingIndex >= 0) {
+    state.products[existingIndex] = product;
+  } else {
+    state.products.unshift(product);
+  }
+  localStorage.setItem("products", JSON.stringify(state.products));
+  document.querySelector("#productForm").reset();
+  renderProducts();
+}
+
+async function toggleCameraScan() {
+  const cameraBox = document.querySelector("#barcodeCamera");
+  const video = document.querySelector("#barcodeVideo");
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    clearInterval(scanTimer);
+    cameraBox.hidden = true;
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    alert("La camara no esta disponible en este navegador. Puedes introducir el codigo manualmente.");
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    video.srcObject = cameraStream;
+    await video.play();
+    cameraBox.hidden = false;
+    if ("BarcodeDetector" in window) {
+      const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      scanTimer = setInterval(async () => {
+        const codes = await detector.detect(video).catch(() => []);
+        if (codes[0]?.rawValue) {
+          document.querySelector("#barcodeInput").value = codes[0].rawValue;
+          renderProducts();
+          toggleCameraScan();
+        }
+      }, 900);
+    }
+  } catch {
+    alert("No he podido abrir la camara. Revisa permisos o introduce el codigo manualmente.");
+  }
+}
+
+function renderApp() {
+  const menu = filteredRecipes();
+  renderMenu(menu);
+  renderShopping(menu);
+  renderPrices(menu);
+  renderDashboard(menu);
+  renderMacroResult();
+  renderProducts();
+}
+
+function normalizeStoreName(name = "") {
+  const clean = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const alias = Object.keys(storeAliases).find(key => clean.includes(key));
+  return alias ? storeAliases[alias] : null;
+}
+
+function distanceMeters(a, b) {
+  const radius = 6371000;
+  const toRad = value => value * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return Math.round(radius * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)));
+}
+
+async function detectNearbyStores() {
+  const status = document.querySelector("#nearbyStoreStatus");
+  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    status.textContent = "La ubicacion requiere HTTPS en movil. Publica la app o abre desde localhost.";
+    return;
+  }
+  if (!navigator.geolocation) {
+    status.textContent = "Este navegador no permite geolocalizacion.";
+    return;
+  }
+  status.textContent = "Buscando supermercados cerca...";
+  navigator.geolocation.getCurrentPosition(async position => {
+    const origin = { lat: position.coords.latitude, lon: position.coords.longitude };
+    const query = `[out:json][timeout:12];(node["shop"="supermarket"](around:1800,${origin.lat},${origin.lon});way["shop"="supermarket"](around:1800,${origin.lat},${origin.lon});node["brand"](around:1800,${origin.lat},${origin.lon});way["brand"](around:1800,${origin.lat},${origin.lon}););out center tags;`;
+    try {
+      const response = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: query
+      });
+      const data = await response.json();
+      const detectedMap = new Map();
+      data.elements.forEach(element => {
+        const rawName = element.tags?.brand || element.tags?.name || "";
+        const matched = normalizeStoreName(rawName);
+        if (!matched) return;
+        const point = {
+          lat: element.lat ?? element.center?.lat,
+          lon: element.lon ?? element.center?.lon
+        };
+        if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return;
+        const current = detectedMap.get(matched);
+        const distance = distanceMeters(origin, point);
+        if (!current || distance < current.distance) {
+          detectedMap.set(matched, { name: matched, distance, matched: true, source: rawName });
+        }
+      });
+      stores.forEach(name => {
+        if (!detectedMap.has(name)) detectedMap.set(name, { name, distance: null, matched: false, source: "No detectado cerca" });
+      });
+      state.nearbyStores = [...detectedMap.values()].sort((a, b) => (a.distance ?? 999999) - (b.distance ?? 999999));
+      localStorage.setItem("nearbyStores", JSON.stringify(state.nearbyStores));
+      status.textContent = `${state.nearbyStores.filter(store => store.matched).length} supermercados detectados cerca.`;
+      renderNearbyStores();
+    } catch {
+      status.textContent = "No se pudo consultar el mapa. Mantengo la lista local.";
+    }
+  }, () => {
+    status.textContent = "Permiso de ubicacion no concedido.";
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
+}
+
+function downloadCalendar() {
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + ((8 - now.getDay()) % 7 || 7));
+  const events = [
+    ["Preparar bases del menu semanal", 18, -1],
+    ["Revisar lista de la compra", 9, 0],
+    ["Comprar producto fresco", 18, 3]
+  ];
+  const stamp = date => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const body = events.map(([title, hour, offset], index) => {
+    const start = new Date(monday);
+    start.setDate(monday.getDate() + offset);
+    start.setHours(hour, 0, 0, 0);
+    const end = new Date(start);
+    end.setMinutes(start.getMinutes() + 30);
+    return ["BEGIN:VEVENT", `UID:mercat-menu-${index}@local`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, `SUMMARY:${title}`, "END:VEVENT"].join("\r\n");
+  }).join("\r\n");
+  const calendar = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FoodTruck//ES\r\n${body}\r\nEND:VCALENDAR`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([calendar], { type: "text/calendar" }));
+  link.download = "mercat-menu-recordatorios.ics";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function copyShoppingList() {
+  const items = aggregateIngredients(filteredRecipes())
+    .filter(item => !state.checked[item.name])
+    .map(item => `- ${item.name}: ${item.amount} ${item.unit} (${bestPriceFor(item.name).store})`)
+    .join("\n");
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    navigator.clipboard.writeText(items);
+    return;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = items;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+
+function activateTab(tabId) {
+  document.querySelectorAll(".tab, .view").forEach(el => el.classList.remove("is-active"));
+  document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("is-active"));
+  document.querySelector(`#${tabId}`).classList.add("is-active");
+}
+
+function renderDateLabel() {
+  const date = new Date();
+  const formatted = new Intl.DateTimeFormat("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(date);
+  document.querySelector("#todayDate").textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => activateTab(button.dataset.tab));
+});
+
+document.querySelectorAll("[data-tab-target]").forEach(button => {
+  button.addEventListener("click", () => activateTab(button.dataset.tabTarget));
+});
+
+document.querySelector("#shoppingList").addEventListener("change", event => {
+  if (!event.target.matches("input[type='checkbox']")) return;
+  state.checked[event.target.dataset.item] = event.target.checked;
+  localStorage.setItem("checkedItems", JSON.stringify(state.checked));
+});
+
+document.querySelector("#weekMenu").addEventListener("click", event => {
+  if (!event.target.matches(".prep-toggle")) return;
+  const recipe = currentMenu[Number(event.target.dataset.recipeIndex)];
+  if (!recipe) return;
+  renderRecipeDetail(recipe);
+  activateTab("recipeDetail");
+});
+
+document.querySelector("#backToMenuButton").addEventListener("click", () => activateTab("menu"));
+document.querySelector("#onlineMealsList").addEventListener("click", event => {
+  if (!event.target.matches(".online-prep-toggle")) return;
+  const recipe = currentOnlineIdeas[Number(event.target.dataset.onlineIndex)];
+  if (!recipe) return;
+  renderRecipeDetail(recipe);
+  activateTab("recipeDetail");
+});
+document.querySelector("#heroPrepButton").addEventListener("click", () => {
+  if (!currentMenu[0]) return;
+  renderRecipeDetail(currentMenu[0]);
+  activateTab("recipeDetail");
+});
+document.querySelector("#menuScanFab").addEventListener("click", () => activateTab("products"));
+
+document.querySelector("#timeFilter").addEventListener("change", renderApp);
+document.querySelector("#goalFilter").addEventListener("change", renderApp);
+document.querySelector("#refreshPricesButton").addEventListener("click", renderApp);
+document.querySelector("#priceTable").addEventListener("change", event => {
+  if (!event.target.matches(".price-input")) return;
+  const value = event.target.value.trim().replace(",", ".");
+  const price = value === "" ? NaN : Number(value);
+  savePriceOverride(event.target.dataset.item, event.target.dataset.store, price);
+});
+document.querySelector("#copyListButton").addEventListener("click", copyShoppingList);
+document.querySelector("#downloadCalendarButton").addEventListener("click", downloadCalendar);
+document.querySelector("#loadOnlineMealsButton").addEventListener("click", loadOnlineMeals);
+document.querySelector("#detectStoresButton")?.addEventListener("click", detectNearbyStores);
+document.querySelector("#detectStoresPanelButton")?.addEventListener("click", detectNearbyStores);
+document.querySelector("#saveMacroButton").addEventListener("click", saveMacroProfile);
+document.querySelector("#productForm").addEventListener("submit", saveProduct);
+document.querySelector("#scanButton").addEventListener("click", toggleCameraScan);
+document.querySelector("#shuffleMenuButton").addEventListener("click", () => {
+  state.menuOffset += 1;
+  localStorage.setItem("menuOffset", String(state.menuOffset));
+  renderApp();
+});
+
+["#sexInput", "#ageInput", "#heightInput", "#weightInput", "#activityInput", "#macroGoalInput"].forEach(selector => {
+  document.querySelector(selector).addEventListener("input", renderMacroResult);
+});
+
+["#barcodeInput", "#productNameInput", "#productKcalInput", "#productProteinInput", "#productSugarInput", "#productSatFatInput", "#productFiberInput", "#productPriceInput"].forEach(selector => {
+  document.querySelector(selector).addEventListener("input", renderProducts);
+});
+
+document.querySelector("#postcodeInput").value = state.postcode;
+document.querySelector("#postcodeInput").addEventListener("input", event => {
+  state.postcode = event.target.value;
+  localStorage.setItem("postcode", state.postcode);
+});
+
+document.querySelector("#budgetInput").value = state.budget;
+document.querySelector("#budgetInput").addEventListener("input", event => {
+  state.budget = event.target.value;
+  localStorage.setItem("budget", state.budget);
+  renderApp();
+});
+
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredPrompt = event;
+  document.querySelector("#installButton").hidden = false;
+});
+
+document.querySelector("#installButton").addEventListener("click", async () => {
+  if (!deferredPrompt) {
+    alert("Para instalar en iPhone: abre la app en Safari con HTTPS, pulsa Compartir y luego 'Añadir a pantalla de inicio'. En Android/Chrome aparecerá Instalar si la app está en HTTPS.");
+    return;
+  }
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.querySelector("#installButton").hidden = true;
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+
+loadMacroForm();
+renderDateLabel();
+renderApp();

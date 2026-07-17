@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <title>FoodTruck</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="splash-screen" aria-hidden="true">
+      <div class="splash-truck">
+        <div class="truck-body">
+          <div class="truck-cab"></div>
+          <div class="truck-window"></div>
+          <div class="fork-mark"></div>
+          <div class="truck-wheel wheel-left"></div>
+          <div class="truck-wheel wheel-right"></div>
+        </div>
+      </div>
+      <h1>FoodTruck</h1>
+      <p>PLANIFICA &middot; COCINA &middot; AHORRA</p>
+      <div class="splash-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p id="todayDate" class="date-label">Jueves, 17 julio 2026</p>
+          <h1>FoodTruck</h1>
+        </div>
+        <div class="brand" hidden>
+          <div class="brand-mark">F</div>
+          <div>
+            <p>FoodTruck</p>
+            <span id="seasonText">Plan inteligente semanal</span>
+          </div>
+        </div>
+        <button id="installButton" class="text-button" type="button">Instalar</button>
+      </header>
+
+      <nav class="tabs" aria-label="Vistas principales">
+        <button class="tab is-active" data-tab="dashboard" type="button"><span class="nav-icon icon-start"></span>Inicio</button>
+        <button class="tab" data-tab="menu" type="button"><span class="nav-icon icon-menu"></span>Menú</button>
+        <button class="tab" data-tab="shopping" type="button"><span class="nav-icon icon-cart"></span>Compra</button>
+        <button class="tab" data-tab="prices" type="button"><span class="nav-icon icon-price"></span>Precios</button>
+        <button class="tab" data-tab="macros" type="button"><span class="nav-icon icon-user"></span>Perfil</button>
+      </nav>
+
+      <main>
+        <section class="control-panel" aria-label="Preferencias del menu">
+          <label>Tiempo
+            <select id="timeFilter">
+              <option value="20">20 min</option>
+              <option value="35" selected>35 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </label>
+          <label>Objetivo
+            <select id="goalFilter">
+              <option value="balanced" selected>Equilibrado</option>
+              <option value="protein">Mas proteina</option>
+              <option value="light">Ligero</option>
+              <option value="cheap">Ajustar presupuesto</option>
+            </select>
+          </label>
+          <label>Codigo postal
+            <input id="postcodeInput" inputmode="numeric" maxlength="5" placeholder="08001">
+          </label>
+          <label>Presupuesto semanal
+            <input id="budgetInput" inputmode="decimal" placeholder="60">
+          </label>
+        </section>
+
+        <section id="dashboard" class="view is-active">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">Plato recomendado hoy</p>
+              <h1 id="todayDish">Cargando menu...</h1>
+              <p id="todayReason" class="muted"></p>
+              <div class="hero-badges">
+                <span id="heroCost">$ 0.00&euro;</span>
+                <span id="heroMacros">0 kcal &middot; 0P &middot; 0C &middot; 0G</span>
+                <span id="heroStore">Consum</span>
+              </div>
+              <button id="heroPrepButton" class="hero-prep-button" type="button">Ver preparación →</button>
+            </div>
+          </div>
+
+          <button class="full-action primary-button" data-tab-target="menu" type="button">Ver menú completo →</button>
+
+          <div class="metric-strip">
+            <article>
+              <span>Score medio</span>
+              <strong id="avgScore">0<small>/100</small></strong>
+              <div class="mini-progress"><span id="avgScoreBar"></span></div>
+            </article>
+            <article>
+              <span>Macros/día</span>
+              <strong id="targetCalories">0</strong>
+              <small id="macroStatus">kcal · prot · carbs · grasa</small>
+              <div class="mini-progress green"><span id="macroScoreBar"></span></div>
+            </article>
+            <article>
+              <span>Total semana</span>
+              <strong id="weeklyTotal">0,00€</strong>
+              <small id="bestStore">Mejor tienda</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Resumen</p>
+                  <h2>Semana</h2>
+                </div>
+                <span>14 – 20 jul</span>
+              </div>
+              <div id="weekDots" class="week-dots"></div>
+              <div id="summaryCards" class="summary-grid"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Macros</p>
+                  <h2>Media diaria</h2>
+                </div>
+              </div>
+              <div id="macroBars" class="macro-bars"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Ubicacion</p>
+                  <h2>Tiendas cercanas</h2>
+                </div>
+                <button id="detectStoresPanelButton" class="text-button" type="button">Detectar</button>
+              </div>
+              <strong id="nearbyCount" class="nearby-count">5</strong>
+              <small id="nearbyStoreStatus">Aldi, Consum, Bonpreu, Lidl y Bonarea</small>
+              <div id="nearbyStoresList" class="nearby-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="menu" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">Menu semanal</p>
+              <h1>Platos por dia</h1>
+            </div>
+            <div class="button-row">
+              <button id="loadOnlineMealsButton" class="secondary-button" type="button">Ideas online</button>
+              <button id="shuffleMenuButton" class="primary-button" type="button">Regenerar</button>
+            </div>
+          </div>
+          <div id="menuOverview" class="menu-overview"></div>
+          <section id="onlineMealsPanel" class="panel online-meals-panel" hidden>
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Inspiracion online</p>
+                <h2>Recetas con preparacion</h2>
+              </div>
+              <span id="onlineMealsStatus" class="muted">Listo para buscar ideas.</span>
+            </div>
+            <div id="onlineMealsList" class="online-meals-list"></div>
+          </section>
+          <div id="weekMenu" class="week-menu"></div>
+          <button id="menuScanFab" class="floating-add-button" type="button">+ Código</button>
+        </section>
+
+        <section id="recipeDetail" class="view recipe-detail-view">
+          <button id="backToMenuButton" class="back-link" type="button">&lsaquo; Menú semanal</button>
+          <div id="recipeDetailContent"></div>
+        </section>
+
+        <section id="shopping" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">Compra</p>
+              <h1>Lista consolidada</h1>
+            </div>
+            <button id="copyListButton" class="secondary-button" type="button">Copiar</button>
+          </div>
+          <div id="shoppingList" class="shopping-list"></div>
+        </section>
+
+        <section id="prices" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">Comparador</p>
+              <h1>Precios editables</h1>
+            </div>
+            <button id="refreshPricesButton" class="secondary-button" type="button">Actualizar</button>
+          </div>
+          <p class="muted helper-text">Edita cualquier precio incorrecto. Se guarda en este dispositivo.</p>
+          <div id="priceTable" class="price-table"></div>
+        </section>
+
+        <section id="macros" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">Nutricion</p>
+              <h1>Limites por TMB</h1>
+            </div>
+            <button id="saveMacroButton" class="primary-button" type="button">Guardar</button>
+          </div>
+          <div class="form-grid">
+            <label>Sexo
+              <select id="sexInput">
+                <option value="female">Mujer</option>
+                <option value="male">Hombre</option>
+              </select>
+            </label>
+            <label>Edad
+              <input id="ageInput" inputmode="numeric" placeholder="28">
+            </label>
+            <label>Altura cm
+              <input id="heightInput" inputmode="numeric" placeholder="170">
+            </label>
+            <label>Peso kg
+              <input id="weightInput" inputmode="decimal" placeholder="68">
+            </label>
+            <label>Actividad
+              <select id="activityInput">
+                <option value="1.2">Sedentaria</option>
+                <option value="1.375" selected>Ligera</option>
+                <option value="1.55">Moderada</option>
+                <option value="1.725">Alta</option>
+              </select>
+            </label>
+            <label>Objetivo calorico
+              <select id="macroGoalInput">
+                <option value="-350">Definicion suave</option>
+                <option value="0" selected>Mantenimiento</option>
+                <option value="250">Ganancia suave</option>
+              </select>
+            </label>
+            <label>Proteina g/dia
+              <input id="proteinLimitInput" inputmode="numeric">
+            </label>
+            <label>Carbohidratos g/dia
+              <input id="carbLimitInput" inputmode="numeric">
+            </label>
+            <label>Grasa g/dia
+              <input id="fatLimitInput" inputmode="numeric">
+            </label>
+          </div>
+          <div id="macroResult" class="result-panel"></div>
+        </section>
+
+        <section id="products" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">Añadir</p>
+              <h1>Plato o alimento</h1>
+            </div>
+            <button id="scanButton" class="secondary-button" type="button">Camara</button>
+          </div>
+          <div class="product-grid">
+            <form id="productForm" class="panel form-panel">
+              <label>Codigo de barras
+                <input id="barcodeInput" inputmode="numeric" placeholder="8410123456789" required>
+              </label>
+              <label>Nombre
+                <input id="productNameInput" placeholder="Yogur griego natural" required>
+              </label>
+              <label>Kcal por 100 g
+                <input id="productKcalInput" inputmode="decimal" placeholder="96">
+              </label>
+              <label>Proteina g
+                <input id="productProteinInput" inputmode="decimal" placeholder="9">
+              </label>
+              <label>Azucar g
+                <input id="productSugarInput" inputmode="decimal" placeholder="4">
+              </label>
+              <label>Grasa saturada g
+                <input id="productSatFatInput" inputmode="decimal" placeholder="2">
+              </label>
+              <label>Fibra g
+                <input id="productFiberInput" inputmode="decimal" placeholder="1">
+              </label>
+              <label>Precio EUR
+                <input id="productPriceInput" inputmode="decimal" placeholder="1.49">
+              </label>
+              <button class="primary-button" type="submit">Guardar producto</button>
+            </form>
+            <div class="panel">
+              <div id="barcodeCamera" class="camera-box" hidden>
+                <video id="barcodeVideo" playsinline></video>
+                <p class="muted">Apunta al codigo. Si el navegador no detecta codigos, introducelo manualmente.</p>
+              </div>
+              <div id="productScorePreview" class="score-preview"></div>
+              <div id="productList" class="product-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reminders" class="view">
+          <div class="section-head page-head">
+            <div>
+              <p class="eyebrow">iPhone</p>
+              <h1>Recordatorios</h1>
+            </div>
+            <button id="downloadCalendarButton" class="secondary-button" type="button">Calendario</button>
+          </div>
+          <div class="reminder-list">
+            <label class="check-row">
+              <input id="prepReminder" type="checkbox" checked>
+              <span>Preparar bases el domingo a las 18:00</span>
+            </label>
+            <label class="check-row">
+              <input id="shopReminder" type="checkbox" checked>
+              <span>Revisar faltantes el lunes a las 09:00</span>
+            </label>
+            <label class="check-row">
+              <input id="freshReminder" type="checkbox">
+              <span>Comprar frescos a mitad de semana</span>
+            </label>
+          </div>
+          <p class="muted helper-text">Importa el archivo .ics en Calendario. Las notificaciones push reales requieren publicar la app con HTTPS.</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
