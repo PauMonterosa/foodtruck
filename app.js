@@ -353,6 +353,7 @@ let scanTimer = null;
 let onlineMeals = [];
 let currentMenu = [];
 let currentOnlineIdeas = [];
+let currentMenuMeals = [];
 
 const formatCurrency = value =>
   new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(value || 0);
@@ -575,6 +576,50 @@ function scoreLetter(score) {
   if (score >= 55) return "C";
   if (score >= 40) return "D";
   return "E";
+}
+
+const mealSlots = [
+  { label: "Desayuno", icon: "sun" },
+  { label: "Almuerzo", icon: "fork" },
+  { label: "Cena", icon: "moon" }
+];
+
+const recipeImages = [
+  "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1543352634-a1c51d9f1fa7?auto=format&fit=crop&w=900&q=78"
+];
+
+function storeLogo(store) {
+  const safe = (store || "Pendiente").toLowerCase().replace(/\s+/g, "");
+  return `<span class="store-logo store-${safe}" aria-label="${store}">${store}</span>`;
+}
+
+function mealIcon(type) {
+  if (type === "sun") return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>`;
+  if (type === "moon") return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 15.7A7.6 7.6 0 0 1 8.3 5.6 7.7 7.7 0 1 0 18.4 15.7z"/></svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v8M5 3v8M11 3v8M5 11h6M8 11v10M16 3v18M16 3c2.2 1.4 3.5 3.8 3.5 6.5S18.2 14.6 16 16"/></svg>`;
+}
+
+function recipeImage(recipe) {
+  const index = Math.abs([...recipe.name].reduce((sum, char) => sum + char.charCodeAt(0), 0)) % recipeImages.length;
+  return recipeImages[index];
+}
+
+function recipeDate(index) {
+  return `${14 + index} jul`;
+}
+
+function displayRecipe(recipe) {
+  return {
+    ...recipe,
+    score: recipe.score ?? scoreRecipe(recipe),
+    prep: recipe.prep ?? recipePrep[recipe.name] ?? ["Prepara los ingredientes.", "Cocina la base principal.", "Sirve y ajusta el punto final."],
+    reason: recipe.reason ?? recipeDecision(recipe)
+  };
 }
 
 function renderMenu(menu) {
@@ -887,7 +932,7 @@ function renderDashboard(menu) {
   document.querySelector("#macroScoreBar").style.width = `${Math.min(100, Math.round((daily.protein / (state.macros.protein || 120)) * 100))}%`;
   document.querySelector("#heroCost").textContent = `$ ${firstCost.toFixed(2)}€`;
   document.querySelector("#heroMacros").textContent = macroText;
-  document.querySelector("#heroStore").textContent = firstStore;
+  document.querySelector("#heroStore").innerHTML = storeLogo(firstStore);
   document.querySelector("#weekDots").innerHTML = days.map((day, index) => `
     <div class="week-dot ${index < 4 ? "done" : ""}">
       <span>${day[0]}</span>
@@ -1005,6 +1050,191 @@ async function toggleCameraScan() {
   } catch {
     alert("No he podido abrir la camara. Revisa permisos o introduce el codigo manualmente.");
   }
+}
+
+function renderMenu(menu) {
+  currentMenu = menu;
+  currentMenuMeals = [];
+  document.querySelector("#menuOverview").innerHTML = `${menu.length * 3} platos`;
+
+  document.querySelector("#weekMenu").innerHTML = menu.map((recipe, index) => {
+    const breakfast = displayRecipe(recipes[(index + 7 + state.menuOffset) % recipes.length]);
+    const dinner = displayRecipe(recipes[(index + 14 + state.menuOffset) % recipes.length]);
+    const meals = [breakfast, displayRecipe(recipe), dinner];
+    const dayCalories = meals.reduce((sum, meal) => sum + meal.macros.kcal, 0);
+    const dayCost = meals.reduce((sum, meal) => sum + recipeCost(meal), 0);
+    const dayRows = meals.map((meal, mealIndex) => {
+      const slot = mealSlots[mealIndex];
+      const best = bestPriceFor(meal.ingredients[0]?.[0]);
+      const sourceIndex = currentMenuMeals.push(meal) - 1;
+      return `
+        <button class="meal-row" type="button" data-meal-index="${sourceIndex}">
+          <span class="meal-icon meal-${slot.icon}">${mealIcon(slot.icon)}</span>
+          <span class="meal-copy">
+            <small>${slot.label}</small>
+            <strong>${meal.name}</strong>
+            <span>${meal.minutes} min · <b>${meal.score}</b> · ${meal.macros.kcal} kcal · ${meal.macros.protein}g prot</span>
+          </span>
+          <span class="meal-side">
+            <strong>${formatCurrency(recipeCost(meal))}</strong>
+            ${storeLogo(best.store)}
+          </span>
+        </button>
+      `;
+    }).join("");
+    return `
+      <article class="day-menu-card">
+        <header>
+          <div><strong>${recipe.day}</strong><span>${recipeDate(index)}</span></div>
+          <div><span>${dayCalories} kcal</span><strong>${formatCurrency(dayCost)}</strong></div>
+        </header>
+        ${dayRows}
+      </article>
+    `;
+  }).join("");
+}
+
+function renderRecipeDetail(recipe) {
+  const cost = recipeCost(recipe);
+  const store = recipe.ingredients.map(([name]) => bestPriceFor(name).store)
+    .sort((a, b) => a.localeCompare(b))[0] || "Bonpreu";
+  const steps = expandPrepSteps(recipe);
+  document.querySelector("#recipeDetailContent").innerHTML = `
+    <header class="detail-photo" style="background-image:linear-gradient(180deg,rgba(8,3,38,0.04),rgba(8,3,38,0.72)),url('${recipeImage(recipe)}')">
+      <div>
+        <span class="meal-tag">${mealIcon("sun")} Plato</span>
+        <h1 class="detail-title">${recipe.name}</h1>
+      </div>
+    </header>
+
+    <div class="detail-meta-card">
+      <span>${mealIcon("moon")} ${recipe.minutes} min</span>
+      <span class="detail-score">${recipe.score}</span>
+      <strong>${formatCurrency(cost)}</strong>
+      ${storeLogo(store)}
+    </div>
+
+    <section class="detail-macros">
+      <h2>Macros por ración</h2>
+      <div class="detail-macro-grid">
+        <div class="detail-macro"><strong>${recipe.macros.kcal}</strong><span>kcal</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.protein}g</strong><span>proteína</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.carbs}g</strong><span>carbos</span></div>
+        <div class="detail-macro"><strong>${recipe.macros.fat}g</strong><span>grasa</span></div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2>Ingredientes</h2>
+      <ul class="ingredient-list">
+        ${recipe.ingredients.map(([name, amount, unit]) => `<li>${amount}${unit === "ud" || unit === "latas" || unit === "manojo" ? ` ${unit}` : unit} ${name.toLowerCase()}</li>`).join("")}
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2>Preparación</h2>
+      <ol class="step-list">
+        ${steps.map((step, index) => `<li><span>${index + 1}</span><p>${step}</p></li>`).join("")}
+      </ol>
+    </section>
+  `;
+}
+
+function renderOnlineMeals(meals) {
+  const panel = document.querySelector("#onlineMealsPanel");
+  const list = document.querySelector("#onlineMealsList");
+  panel.hidden = false;
+  list.innerHTML = meals.map((meal, index) => {
+    const best = bestPriceFor(meal.ingredients[0]?.[0]);
+    return `
+      <article class="online-meal-card">
+        <img src="${recipeImage(meal)}" alt="">
+        <div>
+          <span class="meal-tag">${meal.minutes} min · ${meal.score}/100</span>
+          <h3>${meal.name}</h3>
+          <p class="muted">${meal.reason}</p>
+          <div class="online-meta">
+            <strong>${meal.macros.kcal} kcal</strong>
+            <span>${meal.macros.protein}g prot</span>
+            ${storeLogo(best.store)}
+          </div>
+          <button class="prep-toggle online-prep-toggle" type="button" data-online-index="${index}">Ver preparación →</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderShopping(menu) {
+  const items = aggregateIngredients(menu);
+  const groups = {
+    "Pescado y carne": ["Pechuga de pollo", "Merluza", "Sardinas", "Caballa", "Atun"],
+    "Verduras y hortalizas": ["Boniato", "Espinacas", "Calabaza", "Cebolla", "Col", "Lima", "Setas", "Naranja", "Acelgas", "Zanahoria", "Tomate", "Rucula", "Calabacin"],
+    "Legumbres y cereales": ["Lentejas cocidas", "Tortillas de maiz", "Pasta integral", "Guisantes", "Arroz", "Garbanzos cocidos", "Pan integral", "Alubias cocidas"],
+    "Otros": ["Yogur natural", "Huevos", "Ricotta", "Albahaca", "Tofu firme", "Patata", "Semillas", "Queso fresco"]
+  };
+  const rendered = Object.entries(groups).map(([groupName, names]) => {
+    const groupItems = items.filter(item => names.includes(item.name));
+    if (!groupItems.length) return "";
+    return `
+      <h2 class="shopping-group-title">${groupName}</h2>
+      <div class="shopping-group">
+        ${groupItems.map(item => {
+          const checked = state.checked[item.name] ? "checked" : "";
+          const best = bestPriceFor(item.name);
+          return `
+            <label class="shopping-item">
+              <input type="checkbox" data-item="${item.name}" ${checked}>
+              <span>
+                <strong>${item.name}</strong>
+                <span class="shopping-meta">${item.amount} ${item.unit}</span>
+              </span>
+              ${storeLogo(best.store)}
+              <strong>${formatCurrency(best.price)}</strong>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }).join("");
+  const checkedCount = items.filter(item => state.checked[item.name]).length;
+  const total = items.reduce((sum, item) => sum + bestPriceFor(item.name).price, 0);
+  document.querySelector("#shoppingList").innerHTML = `
+    <section class="panel">
+      <div class="section-head">
+        <span>${checkedCount} de ${items.length} productos</span>
+        <strong>Total estimado ${formatCurrency(total)}</strong>
+      </div>
+      <div class="mini-progress"><span style="width:${items.length ? checkedCount / items.length * 100 : 0}%"></span></div>
+    </section>
+    ${rendered}
+  `;
+}
+
+function renderPrices(menu) {
+  const items = aggregateIngredients(menu);
+  document.querySelector("#priceTable").innerHTML = items.map(item => {
+    const best = bestPriceFor(item.name);
+    const prices = stores.map(store => {
+      const price = priceForStore(item.name, store);
+      const value = Number.isFinite(price) ? price.toFixed(2) : "";
+      return `
+        <label class="store-price ${store === best.store ? "best" : ""}">
+          ${storeLogo(store)}
+          <input class="price-input" data-item="${item.name}" data-store="${store}" inputmode="decimal" value="${value}" placeholder="-">
+        </label>
+      `;
+    }).join("");
+    return `
+      <div class="price-row">
+        <div>
+          <strong>${item.name}</strong>
+          <div class="store-prices">${prices}</div>
+        </div>
+        ${storeLogo(best.store)}
+      </div>
+    `;
+  }).join("");
 }
 
 function renderApp() {
@@ -1162,8 +1392,11 @@ document.querySelector("#shoppingList").addEventListener("change", event => {
 });
 
 document.querySelector("#weekMenu").addEventListener("click", event => {
-  if (!event.target.matches(".prep-toggle")) return;
-  const recipe = currentMenu[Number(event.target.dataset.recipeIndex)];
+  const trigger = event.target.closest(".prep-toggle, .meal-row");
+  if (!trigger) return;
+  const recipe = trigger.dataset.mealIndex
+    ? currentMenuMeals[Number(trigger.dataset.mealIndex)]
+    : currentMenu[Number(trigger.dataset.recipeIndex)];
   if (!recipe) return;
   renderRecipeDetail(recipe);
   activateTab("recipeDetail");

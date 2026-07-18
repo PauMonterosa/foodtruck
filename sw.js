@@ -1,4 +1,4 @@
-const CACHE_NAME = "foodtruck-v3";
+const CACHE_NAME = "foodtruck-v4";
 const APP_ASSETS = [
   "./",
   "./index.html",

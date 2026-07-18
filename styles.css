@@ -1280,3 +1280,600 @@ input {
     width: 56px;
   }
 }
+
+/* FoodTruck polished mobile direction */
+.terrain-loader {
+  position: relative;
+  width: min(86vw, 390px);
+  height: 210px;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.sun {
+  position: absolute;
+  right: 54px;
+  top: 22px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f7cf71;
+  box-shadow: 0 0 46px rgba(247, 207, 113, 0.48);
+}
+
+.mountains,
+.dunes,
+.road {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  animation: terrainMove 1.9s linear infinite;
+}
+
+.mountains {
+  bottom: 64px;
+  height: 88px;
+  background:
+    linear-gradient(135deg, transparent 35%, #7050a8 36% 58%, transparent 59%) 0 0 / 170px 88px,
+    linear-gradient(45deg, transparent 36%, #8d73c0 37% 58%, transparent 59%) 72px 26px / 150px 68px;
+  opacity: 0.86;
+}
+
+.dunes {
+  bottom: 38px;
+  height: 58px;
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(90px 34px at 70px 40px, #d5a15d 60%, transparent 62%) 0 0 / 160px 58px,
+    radial-gradient(120px 42px at 80px 44px, #c58b50 60%, transparent 62%) 70px 10px / 210px 58px;
+  opacity: 0.95;
+}
+
+.road {
+  bottom: 22px;
+  height: 16px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #20123f 0 70px, #6f57a4 70px 92px);
+}
+
+.splash-truck {
+  position: absolute;
+  left: 50%;
+  bottom: 31px;
+  width: 214px;
+  height: 118px;
+  transform: translateX(-50%);
+  animation: truckBounce 0.52s ease-in-out infinite alternate;
+}
+
+.truck-body {
+  width: 202px;
+  height: 82px;
+  margin-top: 20px;
+  border-radius: 20px 24px 12px 12px;
+  box-shadow: inset 0 -6px 0 #ebe6f5, 0 18px 34px rgba(13, 6, 45, 0.28);
+}
+
+.truck-cab {
+  width: 74px;
+  height: 66px;
+  border-radius: 18px 8px 8px 12px;
+}
+
+.truck-cab::before {
+  content: "";
+  position: absolute;
+  right: -15px;
+  bottom: 0;
+  width: 26px;
+  height: 22px;
+  border-radius: 8px 8px 4px 4px;
+  background: #fff;
+}
+
+.truck-window {
+  left: 14px;
+  top: 22px;
+  width: 48px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #bcb5ce, #8f83ad);
+}
+
+.fork-mark {
+  left: 96px;
+  top: 18px;
+  width: 78px;
+  height: 50px;
+  border-radius: 12px;
+}
+
+.truck-wheel {
+  bottom: -15px;
+  width: 36px;
+  height: 36px;
+  border-width: 9px;
+  box-shadow: inset 0 0 0 5px #fff;
+  animation: wheelSpin 0.55s linear infinite;
+}
+
+.wheel-left {
+  left: 28px;
+}
+
+.wheel-right {
+  right: 28px;
+}
+
+.tabs {
+  left: 50%;
+  right: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 44px), 390px);
+  min-height: 76px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(234, 223, 248, 0.96);
+  border-radius: 999px;
+  padding: 8px 14px;
+  box-shadow: 0 18px 45px rgba(43, 16, 88, 0.16);
+}
+
+.tab {
+  min-height: 58px;
+  border-radius: 999px;
+  text-transform: none;
+  font-size: 0.7rem;
+}
+
+.tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tab.is-active::after {
+  display: none;
+}
+
+.nav-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-icon::before,
+.nav-icon::after {
+  display: none;
+}
+
+.nav-icon:not(svg)::before,
+.nav-icon:not(svg)::after {
+  content: "";
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+}
+
+.icon-start::before {
+  left: 5px;
+  top: 9px;
+  width: 14px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.icon-start::after {
+  left: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-left: 2px solid currentColor;
+  border-top: 2px solid currentColor;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.icon-menu::before {
+  left: 7px;
+  top: 5px;
+  width: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 7px 0 currentColor, 0 14px 0 currentColor;
+}
+
+.icon-menu::after {
+  left: 3px;
+  top: 5px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 7px 0 currentColor, 0 14px 0 currentColor;
+}
+
+.icon-cart::before {
+  left: 5px;
+  top: 4px;
+  width: 15px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  transform: skewX(6deg);
+}
+
+.icon-cart::after {
+  left: 8px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 9px 0 0 currentColor;
+}
+
+.icon-price::before {
+  left: 11px;
+  top: 2px;
+  width: 2px;
+  height: 20px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.icon-price::after {
+  left: 7px;
+  top: 4px;
+  width: 11px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 999px;
+}
+
+.icon-user::before {
+  left: 8px;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.icon-user::after {
+  left: 5px;
+  top: 16px;
+  width: 15px;
+  height: 8px;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+
+.hero-badges #heroStore {
+  padding: 0;
+  background: transparent;
+}
+
+.store-logo {
+  display: inline-flex;
+  min-width: 58px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.7rem;
+  font-weight: 950;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.store-aldi {
+  background: #12245f;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #f6c646;
+}
+
+.store-consum {
+  background: #e94a86;
+  color: #fff;
+}
+
+.store-bonpreu {
+  background: #f7e71d;
+  color: #193d8f;
+}
+
+.store-lidl {
+  background: #0050a4;
+  color: #ffef31;
+}
+
+.store-bonarea {
+  background: #169447;
+  color: #fff;
+}
+
+.store-pendiente {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.page-head {
+  align-items: flex-end;
+}
+
+#menuOverview {
+  display: block;
+  margin: -8px 0 20px;
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.day-menu-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+}
+
+.day-menu-card > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #efe6fb;
+  color: var(--accent);
+}
+
+.day-menu-card > header div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.day-menu-card > header span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.meal-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  width: 100%;
+  align-items: center;
+  padding: 18px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+
+.meal-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f4effc;
+  color: var(--accent);
+}
+
+.meal-icon svg,
+.meal-tag svg,
+.detail-meta-card svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.meal-sun {
+  background: #fff4e8;
+  color: #d78322;
+}
+
+.meal-moon {
+  background: #eef1fb;
+  color: #415d9c;
+}
+
+.meal-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.meal-copy small {
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.meal-copy strong {
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meal-copy span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.meal-copy b {
+  padding: 2px 8px;
+  border: 1px solid #d9c9f5;
+  border-radius: 999px;
+  color: var(--accent);
+}
+
+.meal-side {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.detail-photo {
+  display: flex;
+  min-height: 310px;
+  align-items: flex-end;
+  margin: -36px -20px 26px;
+  padding: 34px 26px;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+}
+
+.detail-photo .detail-title {
+  max-width: 420px;
+  margin: 12px 0 0;
+  color: #fff;
+  font-size: clamp(1.65rem, 7vw, 2.15rem);
+}
+
+.meal-tag {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  width: max-content;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(126, 87, 194, 0.14);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 950;
+}
+
+.detail-photo .meal-tag {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.detail-meta-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 26px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.detail-meta-card > span:first-child {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.detail-meta-card strong {
+  color: var(--ink);
+}
+
+.ingredient-list li::before {
+  background: var(--accent);
+}
+
+.online-meal-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.online-meal-card img {
+  width: 112px;
+  height: 138px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.online-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.shopping-item {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.store-price {
+  min-width: 0;
+}
+
+@keyframes terrainMove {
+  to { transform: translateX(-160px); }
+}
+
+@keyframes truckBounce {
+  from { transform: translate(-50%, 0); }
+  to { transform: translate(-50%, -5px); }
+}
+
+@keyframes wheelSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 420px) {
+  .tabs {
+    width: min(calc(100% - 30px), 390px);
+    padding-inline: 10px;
+  }
+
+  .meal-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .meal-side {
+    grid-column: 2;
+    grid-row: 2;
+    justify-items: start;
+    display: flex;
+    align-items: center;
+  }
+
+  .detail-photo {
+    margin-inline: -14px;
+  }
+
+  .online-meal-card {
+    grid-template-columns: 1fr;
+  }
+
+  .online-meal-card img {
+    width: 100%;
+    height: 180px;
+  }
+}
