@@ -476,6 +476,17 @@ h3 {
   font-weight: 950;
 }
 
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hq-link {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .primary-button {
   border: 1px solid var(--accent);
   background: var(--accent);

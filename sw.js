@@ -1,10 +1,10 @@
-const CACHE_NAME = "foodtruck-v5";
+const CACHE_NAME = "foodtruck-v6";
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=5",
-  "./app.js?v=5",
-  "./manifest.webmanifest?v=5",
+  "./styles.css?v=6",
+  "./app.js?v=6",
+  "./manifest.webmanifest?v=6",
   "./icon.svg"
 ];
 
