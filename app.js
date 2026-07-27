@@ -500,6 +500,56 @@ function weeklyMacros(menu) {
   }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
 }
 
+function publishCareerQuestSnapshot(menu) {
+  if (!menu.length) return;
+  const dayIndex = (new Date().getDay() + 6) % 7;
+  const today = menu[dayIndex] || menu[0];
+  const quickAlternative = [...menu].sort((a, b) => a.minutes - b.minutes)[0];
+  const shopping = aggregateIngredients(menu);
+  const pending = shopping.filter(item => !state.checked[item.name]);
+  const macros = weeklyMacros(menu);
+  const weeklyCost = menu.reduce((sum, recipe) => sum + recipeCost(recipe), 0);
+  const snapshot = {
+    version: 1,
+    updated_at: new Date().toISOString(),
+    foodtruck_url: new URL("./", window.location.href).href,
+    today: {
+      day: today.day,
+      name: today.name,
+      minutes: today.minutes,
+      cost: Number(recipeCost(today).toFixed(2)),
+      macros: today.macros,
+      reason: today.reason
+    },
+    quick_alternative: {
+      day: quickAlternative.day,
+      name: quickAlternative.name,
+      minutes: quickAlternative.minutes,
+      cost: Number(recipeCost(quickAlternative).toFixed(2))
+    },
+    weekly: {
+      total_cost: Number(weeklyCost.toFixed(2)),
+      budget: Number(state.budget) || 60,
+      budget_delta: Number(((Number(state.budget) || 60) - weeklyCost).toFixed(2)),
+      average_kcal: Math.round(macros.kcal / menu.length),
+      average_protein: Math.round(macros.protein / menu.length)
+    },
+    shopping: {
+      total: shopping.length,
+      checked: shopping.length - pending.length,
+      pending: pending.length,
+      next_items: pending.slice(0, 5).map(item => ({
+        name: item.name,
+        amount: Number(item.amount.toFixed(2)),
+        unit: item.unit,
+        best_store: bestPriceFor(item.name).store
+      }))
+    },
+    nearby_stores: state.nearbyStores.slice(0, 5)
+  };
+  localStorage.setItem("career-quest-foodtruck-v1", JSON.stringify(snapshot));
+}
+
 function calculateBmr(profile) {
   const base = 10 * profile.weight + 6.25 * profile.height - 5 * profile.age;
   return Math.round(profile.sex === "male" ? base + 5 : base - 161);
@@ -1245,6 +1295,7 @@ function renderApp() {
   renderDashboard(menu);
   renderMacroResult();
   renderProducts();
+  publishCareerQuestSnapshot(menu);
 }
 
 function normalizeStoreName(name = "") {
