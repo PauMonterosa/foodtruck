@@ -4599,3 +4599,556 @@ input {
     font-size: 0.68rem;
   }
 }
+
+/* Fud AI inspired FoodTruck shell v10 */
+.fud-ai-mode {
+  --fud-bg-top: #efe6ff;
+  --fud-bg-mid: #f8f5ff;
+  --fud-bg: #fbfaff;
+  --fud-card: rgba(255, 255, 255, 0.92);
+  --fud-ink: #090713;
+  --fud-muted: rgba(9, 7, 19, 0.52);
+  --fud-line: rgba(91, 52, 159, 0.12);
+  --fud-primary: #7c3aed;
+  --fud-primary-2: #a78bfa;
+  --fud-soft: rgba(124, 58, 237, 0.12);
+  --fud-shadow: 0 18px 50px rgba(57, 32, 109, 0.13);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(194, 181, 255, 0.55), transparent 31rem),
+    linear-gradient(180deg, var(--fud-bg-top), var(--fud-bg-mid) 38%, var(--fud-bg));
+}
+
+.fud-ai-mode .app-header,
+.fud-ai-mode .control-panel {
+  display: none;
+}
+
+.fud-ai-mode .app-shell {
+  width: min(100%, 440px);
+  min-height: 100vh;
+  padding: 0 18px calc(116px + env(safe-area-inset-bottom));
+  background: transparent;
+  color: var(--fud-ink);
+  overflow-x: hidden;
+}
+
+.fud-ai-home-screen {
+  position: relative;
+  min-height: calc(100vh - 116px);
+  padding-top: clamp(38px, 9vh, 86px);
+}
+
+.fud-ai-home-header h1 {
+  margin: 0 0 24px;
+  font-size: clamp(3.15rem, 15vw, 4.85rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 900;
+}
+
+.fud-ai-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(7px, 2vw, 13px);
+  margin-bottom: clamp(54px, 10vh, 92px);
+}
+
+.fud-ai-week-strip button {
+  min-width: 0;
+  height: 72px;
+  border: 0;
+  background: transparent;
+  color: var(--fud-muted);
+  display: grid;
+  place-items: start center;
+  gap: 8px;
+  font: inherit;
+}
+
+.fud-ai-week-strip span {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.fud-ai-week-strip strong {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--fud-ink);
+  font-size: 1.55rem;
+  font-weight: 850;
+}
+
+.fud-ai-week-strip .is-today span {
+  color: var(--fud-primary);
+}
+
+.fud-ai-week-strip .is-today strong {
+  color: #fff;
+  background: linear-gradient(135deg, var(--fud-primary), var(--fud-primary-2));
+  box-shadow: 0 12px 34px rgba(124, 58, 237, 0.3);
+}
+
+.fud-ai-calorie-hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: clamp(238px, 42vh, 330px);
+  border: 0;
+  background: transparent;
+  color: var(--fud-primary);
+  padding: 0 0 24px;
+  margin: 0;
+}
+
+.fud-ai-calorie-hero > span {
+  margin-top: 115px;
+  color: rgba(9, 7, 19, 0.42);
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+
+.fud-ai-calorie-hero > strong {
+  font-size: clamp(5.4rem, 24vw, 7.8rem);
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+  font-weight: 900;
+}
+
+.fud-ai-calorie-hero > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--fud-primary);
+  font-size: 1.24rem;
+  font-weight: 850;
+}
+
+.fud-ai-calorie-hero .macro-symbol {
+  width: 24px;
+  height: 24px;
+}
+
+.fud-ai-arc {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: min(84vw, 370px);
+  height: min(42vw, 185px);
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+
+.fud-ai-arc i {
+  --rotation: calc(-88deg + (var(--i) * 2.75deg));
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 8px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--fud-primary);
+  opacity: calc(0.14 + (var(--on) * 0.86));
+  transform-origin: 50% 170px;
+  transform: translateX(-50%) rotate(var(--rotation));
+  box-shadow: 0 0 calc(var(--on) * 16px) rgba(124, 58, 237, 0.24);
+}
+
+.fud-ai-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 3.1vw, 22px);
+  margin: 18px 0 34px;
+}
+
+.fud-ai-macro-column {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fud-ink);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0;
+  font: inherit;
+}
+
+.fud-ai-macro-column > strong {
+  color: var(--fud-primary);
+  font-size: clamp(1.65rem, 7vw, 2.5rem);
+  letter-spacing: -0.04em;
+  font-weight: 900;
+}
+
+.fud-ai-macro-tube {
+  position: relative;
+  width: 21px;
+  height: 96px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.11);
+  overflow: hidden;
+}
+
+.fud-ai-macro-tube span {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 21px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--fud-primary-2), var(--fud-primary));
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.36);
+}
+
+.fud-ai-macro-column b,
+.fud-ai-macro-column small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fud-ai-macro-column b {
+  font-size: 1.04rem;
+  font-weight: 850;
+}
+
+.fud-ai-macro-column small {
+  margin-top: -10px;
+  color: var(--fud-muted);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.fud-ai-view-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fud-primary);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 850;
+  padding: 8px 0 34px;
+}
+
+.fud-ai-view-more span {
+  font-size: 2rem;
+  line-height: 0.6;
+}
+
+.fud-ai-meal-section > header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.fud-ai-meal-section header div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fud-ai-meal-section header svg {
+  width: 32px;
+  height: 32px;
+  stroke: var(--fud-primary);
+}
+
+.fud-ai-meal-section h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+
+.fud-ai-meal-section header button {
+  border: 0;
+  background: transparent;
+  color: var(--fud-primary);
+  font: inherit;
+  font-weight: 850;
+}
+
+.fud-ai-meal-section header strong {
+  grid-column: 2;
+  color: var(--fud-primary);
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.fud-ai-food-card {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  min-height: 150px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 31px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72)),
+    rgba(255, 255, 255, 0.8);
+  box-shadow: var(--fud-shadow);
+}
+
+.fud-ai-food-card img {
+  width: 86px;
+  height: 86px;
+  border-radius: 19px;
+  object-fit: cover;
+  box-shadow: 0 10px 24px rgba(27, 17, 56, 0.13);
+}
+
+.fud-ai-food-card div {
+  min-width: 0;
+}
+
+.fud-ai-food-card time {
+  float: right;
+  color: rgba(9, 7, 19, 0.34);
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.fud-ai-food-card h3 {
+  margin: 0 0 8px;
+  color: var(--fud-ink);
+  font-size: clamp(1.22rem, 5.4vw, 1.62rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 850;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fud-ai-food-card p {
+  margin: 0 0 9px;
+  color: var(--fud-muted);
+  font-size: 1rem;
+  font-weight: 720;
+}
+
+.fud-ai-food-card p strong {
+  color: var(--fud-primary);
+  font-size: 1.18rem;
+  font-weight: 900;
+}
+
+.fud-ai-food-card div div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.fud-ai-food-card div div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.09);
+  color: rgba(9, 7, 19, 0.56);
+  font-size: 0.84rem;
+  font-weight: 820;
+  white-space: nowrap;
+}
+
+.fud-ai-food-card .store-logo {
+  height: 18px;
+  max-width: 58px;
+}
+
+.fud-ai-fab {
+  position: fixed;
+  right: max(24px, calc((100vw - 440px) / 2 + 24px));
+  bottom: calc(105px + env(safe-area-inset-bottom));
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #fff;
+  box-shadow: 0 20px 48px rgba(109, 40, 217, 0.34);
+  z-index: 30;
+}
+
+.fud-ai-fab svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 2.2;
+}
+
+.fud-ai-mode .tabs {
+  left: 50%;
+  right: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: min(calc(100% - 28px), 412px);
+  height: 76px;
+  transform: translateX(-50%);
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58)),
+    rgba(255, 255, 255, 0.68);
+  box-shadow: 0 20px 55px rgba(31, 21, 71, 0.18);
+  backdrop-filter: blur(22px) saturate(1.28);
+}
+
+.fud-ai-mode .tab {
+  min-width: 0;
+  height: 62px;
+  border-radius: 999px;
+  color: rgba(9, 7, 19, 0.7);
+  font-size: 0.76rem;
+  font-weight: 760;
+  gap: 1px;
+}
+
+.fud-ai-mode .tab.is-active {
+  color: var(--fud-primary);
+  background: rgba(124, 58, 237, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76);
+}
+
+.fud-ai-mode .ft-nav-icon,
+.fud-ai-mode .tab svg {
+  width: 31px;
+  height: 31px;
+  stroke-width: 2.15;
+}
+
+.fud-ai-add-sheet {
+  max-width: 420px;
+  min-height: 470px;
+  padding: 18px 18px calc(30px + env(safe-area-inset-bottom));
+  border-radius: 36px 36px 0 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.76)),
+    rgba(255,255,255,0.82);
+  box-shadow: 0 -18px 60px rgba(37, 25, 82, 0.22);
+}
+
+.fud-ai-add-sheet h2 {
+  margin: 16px 0 18px;
+  text-align: center;
+  color: var(--fud-ink);
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+
+.fud-ai-add-list {
+  display: grid;
+  gap: 10px;
+}
+
+.fud-ai-add-list button {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(124, 58, 237, 0.075);
+  color: var(--fud-ink);
+  padding: 10px 14px;
+  text-align: left;
+  font: inherit;
+}
+
+.fud-ai-add-list button > span {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--fud-primary);
+}
+
+.fud-ai-add-list svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.2;
+}
+
+.fud-ai-add-list p {
+  margin: 0;
+  min-width: 0;
+}
+
+.fud-ai-add-list strong,
+.fud-ai-add-list small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fud-ai-add-list strong {
+  font-size: 1.08rem;
+  font-weight: 850;
+}
+
+.fud-ai-add-list small {
+  color: var(--fud-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.fud-ai-add-list b {
+  color: var(--fud-primary);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+@media (min-width: 760px) {
+  .fud-ai-mode {
+    background:
+      radial-gradient(circle at 50% -12%, rgba(190, 174, 255, 0.5), transparent 34rem),
+      linear-gradient(180deg, #f2eaff, #fbfaff);
+  }
+
+  .fud-ai-mode .app-shell {
+    border-inline: 1px solid rgba(124, 58, 237, 0.06);
+  }
+}
+
+@media (max-width: 380px) {
+  .fud-ai-mode .app-shell {
+    padding-inline: 14px;
+  }
+
+  .fud-ai-food-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 13px;
+    padding: 14px;
+  }
+
+  .fud-ai-food-card img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .fud-ai-arc {
+    width: 330px;
+    height: 165px;
+  }
+}

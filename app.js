@@ -2119,7 +2119,7 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=9");
+  navigator.serviceWorker.register("./sw.js?v=10");
 }
 
 const onboardingSteps = [
@@ -2419,6 +2419,165 @@ function completeOnboarding() {
   document.querySelector("#onboarding")?.remove();
   loadMacroForm();
   renderApp();
+}
+
+function fudAiMacroColumn(type, label, current, target) {
+  const progress = Math.max(0.08, Math.min(1, current / (target || 1)));
+  return `
+    <button class="fud-ai-macro-column macro-${type}" type="button" data-macro-detail="${type === "fiber" ? "carbs" : type}">
+      <strong>${current}</strong>
+      <div class="fud-ai-macro-tube"><span style="height:${Math.round(progress * 100)}%"></span></div>
+      <b>${label}</b>
+      <small>/${target}${type === "kcal" ? " kcal" : "g"}</small>
+    </button>
+  `;
+}
+
+function fudAiMealCard(recipe, slot, index) {
+  const best = bestPriceFor(recipe.ingredients[0]?.[0]);
+  const macros = recipe.macros;
+  return `
+    <article class="fud-ai-food-card" data-meal-card="${index}" role="button" tabindex="0">
+      <img src="${recipeImage(recipe)}" alt="">
+      <div>
+        <time>${["8:10", "14:25", "20:05"][index] || "12:00"}</time>
+        <h3>${recipe.name}</h3>
+        <p><strong>${macros.kcal} kcal</strong><span> · ${slot.toLowerCase()} · ${recipe.minutes} min</span></p>
+        <div>
+          <span>P ${macros.protein}g</span>
+          <span>C ${macros.carbs}g</span>
+          <span>G ${macros.fat}g</span>
+          <span>${storeLogo(best.store)} ${formatCurrency(recipeCost(recipe))}</span>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function showAddSheet() {
+  closeFoodTruckModal();
+  const actions = [
+    ["camera", "Foto y escaneo", "Camara, galeria o codigo de barras", "products"],
+    ["mic", "Describir comida", "Escribe o dicta lo que has comido", "products"],
+    ["search", "Buscar receta", "Encuentra platos de temporada", "menu"],
+    ["star", "Comidas guardadas", "Tus platos y alimentos frecuentes", "menu"],
+    ["walk", "Registrar peso", "Actualiza tu progreso", "macros"],
+    ["run", "Actividad", "Ajusta el gasto de hoy", "macros"]
+  ];
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="ft-modal ft-add-modal fud-ai-sheet-modal">
+      <button class="ft-modal-scrim" type="button" aria-label="Cerrar"></button>
+      <section class="ft-add-sheet fud-ai-add-sheet" role="dialog" aria-modal="true" aria-label="Añadir">
+        <button class="ft-sheet-handle" type="button" aria-label="Plegar"></button>
+        <h2>Añadir</h2>
+        <div class="fud-ai-add-list">
+          ${actions.map(([icon, label, helper, tab]) => `
+            <button type="button" data-add-target="${tab}">
+              <span>${appIcon(icon)}</span>
+              <p><strong>${label}</strong><small>${helper}</small></p>
+              <b>›</b>
+            </button>
+          `).join("")}
+        </div>
+      </section>
+    </div>
+  `);
+  document.body.classList.add("ft-modal-open");
+  document.querySelectorAll("[data-add-target]").forEach((button, index) => {
+    button.addEventListener("click", () => {
+      closeFoodTruckModal();
+      activateTab(button.dataset.addTarget);
+      if (index === 0) toggleCameraScan();
+    });
+  });
+  document.querySelectorAll(".ft-modal-scrim, .ft-sheet-handle").forEach(button => {
+    button.addEventListener("click", closeFoodTruckModal);
+  });
+}
+
+function renderDashboard(menu) {
+  setFoodTruckNav();
+  document.body.classList.add("fud-ai-mode");
+  document.body.classList.toggle("ft-home-mode", document.querySelector("#dashboard")?.classList.contains("is-active"));
+
+  const targets = {
+    kcal: state.macros.calories || 4050,
+    protein: state.macros.protein || 194,
+    carbs: state.macros.carbs || 616,
+    fat: state.macros.fat || 90
+  };
+  const totals = weeklyMacros(menu);
+  const logged = {
+    kcal: Math.min(targets.kcal, Math.round(totals.kcal / 14)),
+    protein: Math.min(targets.protein, Math.round(totals.protein / 14)),
+    carbs: Math.min(targets.carbs, Math.round(totals.carbs / 14)),
+    fat: Math.min(targets.fat, Math.round(totals.fat / 14))
+  };
+  const remaining = Math.max(0, targets.kcal - logged.kcal);
+  const todayMeals = [
+    displayRecipe(recipes[(state.menuOffset + 2) % recipes.length]),
+    displayRecipe(menu[3] || menu[0]),
+    displayRecipe(recipes[(state.menuOffset + 11) % recipes.length])
+  ];
+  const totalToday = todayMeals.reduce((sum, recipe) => sum + recipe.macros.kcal, 0);
+  const dayNumbers = [27, 28, 29, 30, 31, 1, 2];
+  const dashboard = document.querySelector("#dashboard");
+
+  document.querySelector(".app-header h1").textContent = "FoodTruck";
+  document.querySelector(".app-header").classList.add("micron-header");
+
+  dashboard.innerHTML = `
+    <section class="fud-ai-home-screen">
+      <header class="fud-ai-home-header">
+        <h1>FoodTruck</h1>
+      </header>
+      <div class="fud-ai-week-strip" aria-label="Semana">
+        ${["L", "M", "X", "J", "V", "S", "D"].map((letter, index) => `
+          <button class="${index === 4 ? "is-today" : ""}" type="button">
+            <span>${letter}</span><strong>${dayNumbers[index]}</strong>
+          </button>
+        `).join("")}
+      </div>
+      <button class="fud-ai-calorie-hero" type="button" data-macro-detail="kcal" aria-label="Ver detalle de calorías">
+        <div class="fud-ai-arc" aria-hidden="true">
+          ${Array.from({ length: 66 }, (_, index) => `<i style="--i:${index};--on:${index < Math.round((logged.kcal / targets.kcal) * 66) ? 1 : 0}"></i>`).join("")}
+        </div>
+        <span>CALORÍAS</span>
+        <strong>${remaining}</strong>
+        <small>${macroSymbol("kcal")} restantes</small>
+      </button>
+      <div class="fud-ai-macro-grid">
+        ${fudAiMacroColumn("protein", "Proteínas", logged.protein, targets.protein)}
+        ${fudAiMacroColumn("carbs", "Carbs", logged.carbs, targets.carbs)}
+        ${fudAiMacroColumn("fat", "Grasas", logged.fat, targets.fat)}
+        ${fudAiMacroColumn("fiber", "Fibra", 18, 30)}
+      </div>
+      <button class="fud-ai-view-more" type="button" data-macro-detail="kcal">Ver más <span>›</span></button>
+      <section class="fud-ai-meal-section">
+        <header>
+          <div><span>${appIcon("book")}</span><h2>Menu de hoy</h2></div>
+          <button type="button" data-tab-target="menu">Ver semana</button>
+          <strong>${totalToday} kcal</strong>
+        </header>
+        ${todayMeals.map((recipe, index) => fudAiMealCard(recipe, ["Desayuno", "Comida", "Cena"][index], index)).join("")}
+      </section>
+      <button class="ft-home-add fud-ai-fab" type="button" aria-label="Añadir">${appIcon("plus")}</button>
+    </section>
+  `;
+
+  document.querySelectorAll("[data-macro-detail]").forEach(button => {
+    button.addEventListener("click", () => showMacroDetail(button.dataset.macroDetail));
+  });
+  document.querySelector(".ft-home-add")?.addEventListener("click", showAddSheet);
+  document.querySelectorAll("[data-meal-card]").forEach(card => {
+    card.addEventListener("click", () => {
+      renderRecipeDetail(todayMeals[Number(card.dataset.mealCard)]);
+      activateTab("recipeDetail");
+    });
+  });
+  document.querySelectorAll("[data-tab-target]").forEach(button => {
+    button.addEventListener("click", () => activateTab(button.dataset.tabTarget));
+  });
 }
 
 loadMacroForm();
