@@ -1296,10 +1296,10 @@ recipeImages.push(
 
 function macroSymbol(type) {
   const icons = {
-    kcal: `<svg viewBox="0 0 24 24"><path d="M12.4 2.4c.9 3.2-1.3 4.4-1.3 6.8 0 1 .6 1.8 1.7 1.8 1.7 0 2.6-1.8 2.1-4.4 2.8 2.1 4.2 4.8 4.2 7.8 0 4.2-3 7.2-7.1 7.2s-7.1-2.9-7.1-7.1c0-2.8 1.3-4.8 3.2-6.8.8 3.1 2.3 4.6 4.3 4.6-1.8-3.8 1.2-5.8 0-9.9Z"/></svg>`,
-    protein: `<svg viewBox="0 0 24 24"><path d="M13.5 2 4.9 13.2h6L9.6 22 19.2 9.5h-6.4L13.5 2Z"/></svg>`,
-    carbs: `<svg viewBox="0 0 24 24"><path d="M20.6 4.2c-7.8-.7-13 2.3-14.7 6.8-1.9 5.1 1.8 8.4 6.4 7.6 3.5-.6 6.6-3.7 8.3-14.4ZM5.4 19.7c3.9-4.7 7.3-6.8 12.2-8.2"/></svg>`,
-    fat: `<svg viewBox="0 0 24 24"><path d="M12 2.8c3.2 4.4 6.1 8.1 6.1 12.1a6.1 6.1 0 0 1-12.2 0C5.9 10.9 8.8 7.2 12 2.8Z"/></svg>`
+    kcal: `<svg viewBox="0 0 28 28"><path d="M14.8 3.2c1.2 4.4-1.8 6-1.8 9 0 1.1.7 2 1.9 2 2 0 3-2.1 2.4-5.4 3.1 2.5 4.8 5.8 4.8 9.2 0 4.5-3.3 7.6-8.1 7.6S5.9 22.5 5.9 18c0-3.2 1.5-5.6 4-7.9.7 3.5 2.5 5.3 5.1 5.1-2.3-4.5 1.3-6.8-.2-12Z"/></svg>`,
+    protein: `<svg viewBox="0 0 28 28"><path d="M15.8 2.8 6 15.4h6.5l-1.4 9.8L22.4 11h-7.3l.7-8.2Z"/></svg>`,
+    carbs: `<svg viewBox="0 0 28 28"><path d="M24.2 4.8c-8.8-.9-14.6 2.5-16.5 7.7-2.1 5.8 2.2 9.2 7.3 8.3 3.9-.7 7.3-4.3 9.2-16Z"/><path d="M7.1 22.2c4.5-5.6 8.4-8 14-9.5"/></svg>`,
+    fat: `<svg viewBox="0 0 28 28"><path d="M14 3.2c3.8 5.3 7 9.5 7 14a7 7 0 0 1-14 0c0-4.5 3.2-8.7 7-14Z"/></svg>`
   };
   return `<span class="macro-symbol macro-${type}" aria-hidden="true">${icons[type] || icons.kcal}</span>`;
 }
@@ -1316,20 +1316,26 @@ function recipeDifficulty(recipe) {
 
 function appIcon(name) {
   const icons = {
-    home: `<svg viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7v8.7a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1v-8.7Z"/><path d="M9 20.5v-6h6v6"/></svg>`,
-    clipboard: `<svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h2a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 6 6h2l1-2Z"/><path d="M9 6h6M8 11h8M8 15h8"/></svg>`,
-    users: `<svg viewBox="0 0 24 24"><path d="M8.5 11.5a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8ZM15.8 11.1a3 3 0 1 0 0-6"/><path d="M2.8 20c.5-3.7 2.5-5.7 5.7-5.7s5.2 2 5.7 5.7M13.8 15.1c3.1.2 5.2 1.8 5.9 4.9"/></svg>`,
-    book: `<svg viewBox="0 0 24 24"><path d="M4.5 5.5A3 3 0 0 1 7.5 4H20v15H8a3.5 3.5 0 0 0-3.5 1.6V5.5Z"/><path d="M4.5 5.5A3 3 0 0 1 7.5 4H20v15H8a3.5 3.5 0 0 0-3.5 1.6"/></svg>`,
-    gear: `<svg viewBox="0 0 24 24"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/><path d="m4.9 15.5 1.3.8.5 1.1-.4 1.5 2.1 1.2 1.1-1.1 1.2.1 1.1 1.1 2.1-1.2-.4-1.5.5-1.1 1.3-.8v-2.4l-1.3-.8-.5-1.1.4-1.5-2.1-1.2-1.1 1.1-1.2-.1-1.1-1.1-2.1 1.2.4 1.5-.5 1.1-1.3.8v2.4Z"/></svg>`,
+    home: `<svg viewBox="0 0 28 28"><path d="M4.2 12.9 14 4.9l9.8 8v10.2c0 .7-.5 1.2-1.2 1.2h-5.2v-7.1h-6.8v7.1H5.4c-.7 0-1.2-.5-1.2-1.2V12.9Z"/><path d="M10.6 24.3v-7.1h6.8v7.1"/></svg>`,
+    clipboard: `<svg viewBox="0 0 28 28"><path d="M10.4 4.5h7.2l1 2.5h2.5c1 0 1.8.8 1.8 1.8v14c0 1-.8 1.8-1.8 1.8H6.9c-1 0-1.8-.8-1.8-1.8v-14c0-1 .8-1.8 1.8-1.8h2.5l1-2.5Z"/><path d="M10.2 7h7.6M9.2 13h9.6M9.2 17.2h9.6"/></svg>`,
+    users: `<svg viewBox="0 0 28 28"><path d="M10 13.2a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18.4 12.7a3.5 3.5 0 1 0 0-7.1"/><path d="M3.4 24c.7-4.4 3-6.7 6.6-6.7 3.7 0 6 2.3 6.7 6.7M16.6 18.2c3.6.2 6.2 2.1 7 5.8"/></svg>`,
+    book: `<svg viewBox="0 0 28 28"><path d="M5.2 6.6c1-1.1 2.3-1.6 4-1.6h13.5v17.2H9.8c-2.1 0-3.7.7-4.6 2.1V6.6Z"/><path d="M5.2 6.6c1-1.1 2.3-1.6 4-1.6h13.5v17.2H9.8c-2.1 0-3.7.7-4.6 2.1"/></svg>`,
+    gear: `<svg viewBox="0 0 28 28"><path d="M14 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m5.4 18 1.8 1.1.6 1.3-.5 2 2.5 1.4 1.5-1.4 1.4.2 1.3 1.5 2.7-1.3-.5-2 .7-1.3 1.7-1v-3l-1.7-1-.7-1.3.5-2-2.7-1.3-1.3 1.5-1.4.2-1.5-1.4-2.5 1.4.5 2-.6 1.3-1.8 1.1v3Z"/></svg>`,
     camera: `<svg viewBox="0 0 24 24"><path d="M7.5 7.5 9 5.5h6l1.5 2H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5h3.5Z"/><path d="M12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>`,
     mic: `<svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3Z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8 21h8"/></svg>`,
     search: `<svg viewBox="0 0 24 24"><path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6ZM16.2 16.2l4.3 4.3"/></svg>`,
     star: `<svg viewBox="0 0 24 24"><path d="m12 3.4 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8L12 3.4Z"/></svg>`,
     walk: `<svg viewBox="0 0 24 24"><path d="M13 5.4a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM10.5 8.2 8.6 12l3 2-2 6M14.2 8.8l2.4 3.7 2.4.5M12 14.2l3.7 5.8"/></svg>`,
     run: `<svg viewBox="0 0 24 24"><path d="M14 5.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM8 12l2.8-4.2 4.2 1.7-2.4 3.3 3.4 2.2 2.5 4M9.8 13.4 7.2 20M6 8.5l3.2-1.8"/></svg>`,
-    plus: `<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>`
+    plus: `<svg viewBox="0 0 28 28"><path d="M14 5.2v17.6M5.2 14h17.6"/></svg>`,
+    chevronDown: `<svg viewBox="0 0 28 28"><path d="m8 11 6 6 6-6"/></svg>`
   };
   return icons[name] || icons.home;
+}
+
+function closeFoodTruckModal() {
+  document.querySelector(".ft-modal")?.remove();
+  document.body.classList.remove("ft-modal-open");
 }
 
 function setFoodTruckNav() {
@@ -1445,14 +1451,14 @@ function macroSourceList(detail) {
 }
 
 function showMacroDetail(type) {
-  document.querySelector(".ft-modal")?.remove();
+  closeFoodTruckModal();
   const detail = macroDetailData(type);
   document.body.insertAdjacentHTML("beforeend", `
     <div class="ft-modal ft-macro-modal detail-${detail.className}">
       <button class="ft-modal-scrim" type="button" aria-label="Cerrar"></button>
       <section class="ft-detail-sheet" role="dialog" aria-modal="true" aria-label="${detail.title}">
-        <button class="ft-close" type="button" aria-label="Cerrar">x</button>
-        <span class="ft-sheet-handle"></span>
+        <button class="ft-close" type="button" aria-label="Cerrar">${appIcon("chevronDown")}</button>
+        <button class="ft-sheet-handle" type="button" aria-label="Plegar"></button>
         <header class="ft-detail-header">
           <div class="detail-title">${macroSymbol(type)} <span>${detail.title}</span></div>
           <strong>${detail.used}<small>${detail.unit}</small></strong>
@@ -1477,13 +1483,15 @@ function showMacroDetail(type) {
       </section>
     </div>
   `);
+  document.body.classList.add("ft-modal-open");
   document.querySelectorAll(".ft-modal-scrim, .ft-close").forEach(button => {
-    button.addEventListener("click", () => document.querySelector(".ft-modal")?.remove());
+    button.addEventListener("click", closeFoodTruckModal);
   });
+  document.querySelector(".ft-sheet-handle")?.addEventListener("click", closeFoodTruckModal);
 }
 
 function showAddSheet() {
-  document.querySelector(".ft-modal")?.remove();
+  closeFoodTruckModal();
   const actions = [
     ["camera", "Escanear mi comida"],
     ["mic", "Describir mi comida"],
@@ -1496,7 +1504,7 @@ function showAddSheet() {
     <div class="ft-modal ft-add-modal">
       <button class="ft-modal-scrim" type="button" aria-label="Cerrar"></button>
       <section class="ft-add-sheet" role="dialog" aria-modal="true" aria-label="Añadir">
-        <span class="ft-sheet-handle"></span>
+        <button class="ft-sheet-handle" type="button" aria-label="Plegar"></button>
         <h2>Añadir</h2>
         <div class="ft-add-grid">
           ${actions.map(([icon, label]) => `<button type="button"><span>${appIcon(icon)}</span><strong>${label}</strong></button>`).join("")}
@@ -1504,18 +1512,20 @@ function showAddSheet() {
       </section>
     </div>
   `);
+  document.body.classList.add("ft-modal-open");
   document.querySelector(".ft-add-grid button:first-child")?.addEventListener("click", () => {
-    document.querySelector(".ft-modal")?.remove();
+    closeFoodTruckModal();
     activateTab("products");
     toggleCameraScan();
   });
   document.querySelector(".ft-add-grid button:nth-child(3)")?.addEventListener("click", () => {
-    document.querySelector(".ft-modal")?.remove();
+    closeFoodTruckModal();
     activateTab("menu");
   });
   document.querySelectorAll(".ft-modal-scrim").forEach(button => {
-    button.addEventListener("click", () => document.querySelector(".ft-modal")?.remove());
+    button.addEventListener("click", closeFoodTruckModal);
   });
+  document.querySelector(".ft-sheet-handle")?.addEventListener("click", closeFoodTruckModal);
 }
 
 function renderDashboard(menu) {
@@ -1984,6 +1994,7 @@ function copyShoppingList() {
 }
 
 function activateTab(tabId) {
+  closeFoodTruckModal();
   document.querySelectorAll(".tab, .view").forEach(el => el.classList.remove("is-active"));
   document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("is-active"));
   document.querySelector(`#${tabId}`).classList.add("is-active");
@@ -2007,6 +2018,10 @@ document.querySelectorAll(".tab").forEach(button => {
 
 document.querySelectorAll("[data-tab-target]").forEach(button => {
   button.addEventListener("click", () => activateTab(button.dataset.tabTarget));
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeFoodTruckModal();
 });
 
 document.querySelector("#shoppingList").addEventListener("change", event => {
@@ -2104,7 +2119,7 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=8");
+  navigator.serviceWorker.register("./sw.js?v=9");
 }
 
 const onboardingSteps = [

@@ -4334,3 +4334,268 @@ input {
     gap: 34px 14px;
   }
 }
+
+/* FoodTruck home v9 polish */
+.ft-modal-open {
+  overflow: hidden;
+}
+
+.ft-home-mode .app-shell {
+  width: min(100%, 430px);
+  overflow-x: hidden;
+}
+
+.foodtruck-home-screen {
+  --page-gutter: 18px;
+}
+
+.ft-home-header {
+  padding-top: clamp(110px, 15.8vh, 136px);
+}
+
+.ft-home-header h1 {
+  font-size: clamp(3.35rem, 15.5vw, 4.25rem);
+}
+
+.ft-week-row {
+  gap: clamp(9px, 3.2vw, 16px);
+}
+
+.ft-week-row strong {
+  width: clamp(39px, 10.2vw, 44px);
+  height: clamp(39px, 10.2vw, 44px);
+  border-width: 5px;
+  font-size: 1.12rem;
+}
+
+.ft-calorie-home-card {
+  min-height: 136px;
+  padding: 28px 26px 28px 30px;
+  border-radius: 27px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.ft-calorie-home-card strong {
+  font-size: clamp(3.85rem, 15vw, 4.45rem);
+}
+
+.ft-calorie-home-card small {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ft-calorie-home-card small::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.ft-calorie-home-card b {
+  width: clamp(82px, 22vw, 94px);
+  height: clamp(82px, 22vw, 94px);
+}
+
+.ft-calorie-home-card .macro-symbol {
+  width: 34px;
+  height: 34px;
+}
+
+.ft-macro-home-grid button {
+  min-width: 0;
+  min-height: 150px;
+  padding: 20px 6px 18px;
+  overflow: hidden;
+}
+
+.ft-macro-home-grid strong {
+  font-size: clamp(1.58rem, 7.2vw, 2.05rem);
+}
+
+.ft-macro-home-grid span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(0.78rem, 3.1vw, 0.98rem);
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-macro-home-grid b {
+  width: clamp(60px, 16vw, 68px);
+  height: clamp(60px, 16vw, 68px);
+}
+
+.ft-macro-home-grid .macro-symbol {
+  width: 28px;
+  height: 28px;
+}
+
+.macro-symbol svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+.macro-carbs svg path + path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.1;
+}
+
+.tabs {
+  height: 84px;
+  min-height: 84px;
+  padding: 7px;
+}
+
+.tab {
+  display: grid;
+  height: 70px;
+  min-height: 70px;
+  grid-template-rows: 35px 18px;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tab.is-active {
+  background: #ededf2;
+}
+
+.ft-nav-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.ft-nav-icon svg {
+  stroke-width: 2.05;
+}
+
+.tab.is-active .ft-nav-icon svg path:first-child {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.ft-home-add {
+  width: 74px;
+  height: 74px;
+  bottom: calc(115px + env(safe-area-inset-bottom));
+}
+
+.ft-modal {
+  touch-action: none;
+}
+
+.ft-detail-sheet,
+.ft-add-sheet {
+  touch-action: pan-y;
+}
+
+.ft-sheet-handle {
+  border: 0;
+  padding: 0;
+}
+
+.ft-close {
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  background: rgba(244, 244, 247, 0.96);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.ft-close svg {
+  width: 26px;
+  height: 26px;
+  color: #151517;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.ft-detail-sheet {
+  padding: 36px 18px max(42px, env(safe-area-inset-bottom));
+}
+
+.detail-title span {
+  white-space: nowrap;
+}
+
+.ft-detail-header strong {
+  font-size: clamp(4rem, 17vw, 4.8rem);
+}
+
+.ft-macro-chart {
+  height: 286px;
+  margin-bottom: 48px;
+}
+
+.ft-detail-sheet h2 {
+  font-size: clamp(1.65rem, 7vw, 2rem);
+  line-height: 1.05;
+}
+
+.ft-text-card {
+  font-size: clamp(1.08rem, 4.8vw, 1.35rem);
+}
+
+.ft-source-list strong,
+.ft-source-list b {
+  font-size: clamp(1rem, 4.4vw, 1.22rem);
+}
+
+.ft-add-sheet {
+  min-height: min(560px, 57vh);
+  padding-inline: 22px;
+}
+
+.ft-add-grid {
+  gap: 38px 16px;
+}
+
+.ft-add-grid span {
+  width: clamp(72px, 21vw, 84px);
+  height: clamp(72px, 21vw, 84px);
+}
+
+.ft-add-grid strong {
+  max-width: 96px;
+  font-size: clamp(0.96rem, 4vw, 1.08rem);
+}
+
+@media (max-width: 360px) {
+  .ft-home-mode .app-shell {
+    padding-inline: 12px;
+  }
+
+  .ft-week-row {
+    gap: 6px;
+  }
+
+  .ft-calorie-home-card {
+    padding-inline: 22px;
+  }
+
+  .ft-calorie-home-card small {
+    font-size: 1.08rem;
+  }
+
+  .ft-macro-home-grid {
+    gap: 8px;
+  }
+
+  .tab {
+    font-size: 0.68rem;
+  }
+}
