@@ -1295,7 +1295,13 @@ recipeImages.push(
 );
 
 function macroSymbol(type) {
-  return `<span class="macro-symbol macro-${type}" aria-hidden="true"></span>`;
+  const icons = {
+    kcal: `<svg viewBox="0 0 24 24"><path d="M12.4 2.4c.9 3.2-1.3 4.4-1.3 6.8 0 1 .6 1.8 1.7 1.8 1.7 0 2.6-1.8 2.1-4.4 2.8 2.1 4.2 4.8 4.2 7.8 0 4.2-3 7.2-7.1 7.2s-7.1-2.9-7.1-7.1c0-2.8 1.3-4.8 3.2-6.8.8 3.1 2.3 4.6 4.3 4.6-1.8-3.8 1.2-5.8 0-9.9Z"/></svg>`,
+    protein: `<svg viewBox="0 0 24 24"><path d="M13.5 2 4.9 13.2h6L9.6 22 19.2 9.5h-6.4L13.5 2Z"/></svg>`,
+    carbs: `<svg viewBox="0 0 24 24"><path d="M20.6 4.2c-7.8-.7-13 2.3-14.7 6.8-1.9 5.1 1.8 8.4 6.4 7.6 3.5-.6 6.6-3.7 8.3-14.4ZM5.4 19.7c3.9-4.7 7.3-6.8 12.2-8.2"/></svg>`,
+    fat: `<svg viewBox="0 0 24 24"><path d="M12 2.8c3.2 4.4 6.1 8.1 6.1 12.1a6.1 6.1 0 0 1-12.2 0C5.9 10.9 8.8 7.2 12 2.8Z"/></svg>`
+  };
+  return `<span class="macro-symbol macro-${type}" aria-hidden="true">${icons[type] || icons.kcal}</span>`;
 }
 
 function macroToken(type, value, unit) {
@@ -1306,6 +1312,210 @@ function recipeDifficulty(recipe) {
   if (recipe.minutes <= 15) return "Easy";
   if (recipe.minutes <= 35) return "Medium";
   return "Avanzado";
+}
+
+function appIcon(name) {
+  const icons = {
+    home: `<svg viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7v8.7a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1v-8.7Z"/><path d="M9 20.5v-6h6v6"/></svg>`,
+    clipboard: `<svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h2a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 6 6h2l1-2Z"/><path d="M9 6h6M8 11h8M8 15h8"/></svg>`,
+    users: `<svg viewBox="0 0 24 24"><path d="M8.5 11.5a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8ZM15.8 11.1a3 3 0 1 0 0-6"/><path d="M2.8 20c.5-3.7 2.5-5.7 5.7-5.7s5.2 2 5.7 5.7M13.8 15.1c3.1.2 5.2 1.8 5.9 4.9"/></svg>`,
+    book: `<svg viewBox="0 0 24 24"><path d="M4.5 5.5A3 3 0 0 1 7.5 4H20v15H8a3.5 3.5 0 0 0-3.5 1.6V5.5Z"/><path d="M4.5 5.5A3 3 0 0 1 7.5 4H20v15H8a3.5 3.5 0 0 0-3.5 1.6"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/><path d="m4.9 15.5 1.3.8.5 1.1-.4 1.5 2.1 1.2 1.1-1.1 1.2.1 1.1 1.1 2.1-1.2-.4-1.5.5-1.1 1.3-.8v-2.4l-1.3-.8-.5-1.1.4-1.5-2.1-1.2-1.1 1.1-1.2-.1-1.1-1.1-2.1 1.2.4 1.5-.5 1.1-1.3.8v2.4Z"/></svg>`,
+    camera: `<svg viewBox="0 0 24 24"><path d="M7.5 7.5 9 5.5h6l1.5 2H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5h3.5Z"/><path d="M12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>`,
+    mic: `<svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3Z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8 21h8"/></svg>`,
+    search: `<svg viewBox="0 0 24 24"><path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6ZM16.2 16.2l4.3 4.3"/></svg>`,
+    star: `<svg viewBox="0 0 24 24"><path d="m12 3.4 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8L12 3.4Z"/></svg>`,
+    walk: `<svg viewBox="0 0 24 24"><path d="M13 5.4a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM10.5 8.2 8.6 12l3 2-2 6M14.2 8.8l2.4 3.7 2.4.5M12 14.2l3.7 5.8"/></svg>`,
+    run: `<svg viewBox="0 0 24 24"><path d="M14 5.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM8 12l2.8-4.2 4.2 1.7-2.4 3.3 3.4 2.2 2.5 4M9.8 13.4 7.2 20M6 8.5l3.2-1.8"/></svg>`,
+    plus: `<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>`
+  };
+  return icons[name] || icons.home;
+}
+
+function setFoodTruckNav() {
+  const navConfig = {
+    dashboard: ["FoodTruck", "home", 1],
+    shopping: ["Progreso", "clipboard", 2],
+    prices: ["Amigos", "users", 3],
+    menu: ["Recetas", "book", 4],
+    macros: ["Ajustes", "gear", 5]
+  };
+  document.querySelectorAll(".tab").forEach(button => {
+    const [label, icon, order] = navConfig[button.dataset.tab] || [button.textContent.trim(), "home", 9];
+    button.style.order = order;
+    button.innerHTML = `<span class="ft-nav-icon" aria-hidden="true">${appIcon(icon)}</span><span>${label}</span>`;
+  });
+}
+
+function macroDetailData(type) {
+  const target = {
+    kcal: state.macros.calories || 4050,
+    protein: state.macros.protein || 194,
+    carbs: state.macros.carbs || 616,
+    fat: state.macros.fat || 90
+  }[type];
+  const details = {
+    kcal: {
+      title: "Calorias",
+      unit: "kcal",
+      className: "kcal",
+      max: Math.ceil(target / 500) * 500,
+      introTitle: "Entiende las calorias",
+      intro: "Una caloria es una unidad de energia: el combustible que tu cuerpo extrae de lo que comes. La diferencia entre lo que aportas y lo que gastas marca la trayectoria de tu peso.",
+      guideTitle: "Calorias por gramo",
+      guide: [["4 kcal", "Proteinas", "protein"], ["4 kcal", "Carbohidratos", "carbs"], ["9 kcal", "Grasas", "fat"]],
+      qualityTitle: "Calidad de calorias",
+      quality: "A igualdad de calorias, no todos los alimentos valen lo mismo: proteina, fibra y alimentos poco procesados sacian mas tiempo y nutren mejor.",
+      advice: [["Prioriza la densidad nutricional", "Proteina y fibra sacian mas con las mismas calorias."], ["Cuidado con las calorias liquidas", "Refrescos y zumos suman sin saciar."], ["Ajusta en pasos pequenos", "±200 kcal bastan para corregir una tendencia."]]
+    },
+    protein: {
+      title: "Proteinas",
+      unit: "g",
+      className: "protein",
+      max: Math.ceil(target / 55) * 55,
+      introTitle: "Para que sirven las proteinas",
+      intro: "La proteina construye y repara: musculo, enzimas, hormonas. Es el material de construccion de tu cuerpo y el macro que mas sacia.",
+      guideTitle: "Buenas fuentes",
+      sources: [["Pollo cocinado", "100 g", "~ 30 g"], ["Huevos", "3 huevos", "~ 19 g"], ["Yogur griego", "200 g", "~ 20 g"], ["Tofu firme", "200 g", "~ 24 g"], ["Lentejas cocidas", "250 g", "~ 23 g"], ["Atun", "100 g", "~ 25 g"]],
+      qualityTitle: "Calidad de proteina",
+      quality: "Animal: completa por defecto. Vegetal: suele mejorar combinando legumbres y cereales, como lentejas con arroz.",
+      advice: [["Construye cada comida en torno a una proteina", "El resto del plato sale solo."], ["Apunta a 20-40 g por comida", "Reparte la proteina durante el dia."], ["En deficit, mantenla alta", "Protege tu musculo cuando bajas calorias."]]
+    },
+    carbs: {
+      title: "Carbohidratos",
+      unit: "g",
+      className: "carbs",
+      max: Math.ceil(target / 150) * 150,
+      introTitle: "Para que sirven los carbohidratos",
+      intro: "Son energia rapida y util para entrenar, estudiar y moverte. Los mejores vienen con fibra, agua y micronutrientes.",
+      guideTitle: "Buenas fuentes",
+      sources: [["Avena", "80 g", "~ 50 g"], ["Arroz integral", "100 g seco", "~ 72 g"], ["Patata cocida", "300 g", "~ 51 g"], ["Garbanzos", "250 g", "~ 45 g"], ["Fruta", "2 piezas", "~ 40 g"]],
+      qualityTitle: "Calidad de carbohidratos",
+      quality: "Prioriza cereales integrales, legumbres, fruta y tuberculos. Dan energia estable y ayudan a llegar a fibra.",
+      advice: [["Usalos alrededor del entrenamiento", "Rinden mejor cuando hay gasto."], ["Elige fibra primero", "Saciedad y energia mas estable."], ["No todos son dulces", "Patata, arroz y legumbres tambien cuentan."]]
+    },
+    fat: {
+      title: "Grasas",
+      unit: "g",
+      className: "fat",
+      max: Math.ceil(target / 30) * 30,
+      introTitle: "Para que sirven las grasas",
+      intro: "Ayudan con hormonas, absorcion de vitaminas y saciedad. Son densas: pequenas cantidades suman muchas calorias.",
+      guideTitle: "Buenas fuentes",
+      sources: [["Aceite de oliva", "10 g", "~ 10 g"], ["Aguacate", "1/2 unidad", "~ 15 g"], ["Nueces", "30 g", "~ 20 g"], ["Salmon", "150 g", "~ 18 g"], ["Huevos", "2 huevos", "~ 10 g"]],
+      qualityTitle: "Calidad de grasas",
+      quality: "Mejor aceite de oliva, frutos secos, pescado azul y aguacate. Modera fritos y ultraprocesados.",
+      advice: [["Mide aceite y frutos secos", "Son saludables, pero muy concentrados."], ["Incluye omega 3", "Pescado azul o semillas ayudan."], ["Combinalas con verdura", "Mejor saciedad y plato mas completo."]]
+    }
+  };
+  return { ...details[type], type, target, used: 0, remaining: target };
+}
+
+function macroChartHtml(detail) {
+  const ticks = [detail.max, Math.round(detail.max * 0.75), Math.round(detail.max * 0.5), Math.round(detail.max * 0.25), 0];
+  return `
+    <div class="ft-macro-chart" aria-hidden="true">
+      ${ticks.map((tick, index) => `<span class="chart-line line-${index}"></span><b class="chart-label label-${index}">${tick}</b>`).join("")}
+      <span class="target-line"></span>
+      <div class="chart-days">${["27/07", "28/07", "29/07", "30/07", "31/07"].map(day => `<span><i></i>${day}</span>`).join("")}</div>
+    </div>
+  `;
+}
+
+function macroSourceList(detail) {
+  if (!detail.sources) {
+    return `
+      <section class="ft-info-card ft-calorie-grams">
+        ${detail.guide.map(([value, label, icon]) => `<div><strong>${value}</strong><span>${macroSymbol(icon)} ${label}</span></div>`).join("")}
+      </section>
+      <p class="ft-muted">A igual peso, la grasa aporta mas del doble de energia; por eso un plato graso suma rapido.</p>
+    `;
+  }
+  return `
+    <section class="ft-info-card ft-source-list">
+      ${detail.sources.map((item, index) => `
+        <div>
+          <span class="source-thumb source-${index}"></span>
+          <p><strong>${item[0]}</strong><small>${item[1]}</small></p>
+          <b>${item[2]}</b>
+        </div>
+      `).join("")}
+    </section>
+  `;
+}
+
+function showMacroDetail(type) {
+  document.querySelector(".ft-modal")?.remove();
+  const detail = macroDetailData(type);
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="ft-modal ft-macro-modal detail-${detail.className}">
+      <button class="ft-modal-scrim" type="button" aria-label="Cerrar"></button>
+      <section class="ft-detail-sheet" role="dialog" aria-modal="true" aria-label="${detail.title}">
+        <button class="ft-close" type="button" aria-label="Cerrar">x</button>
+        <span class="ft-sheet-handle"></span>
+        <header class="ft-detail-header">
+          <div class="detail-title">${macroSymbol(type)} <span>${detail.title}</span></div>
+          <strong>${detail.used}<small>${detail.unit}</small></strong>
+        </header>
+        ${macroChartHtml(detail)}
+        <h2>Hoy</h2>
+        <section class="ft-today-ring">
+          <div class="macro-donut"><strong>0</strong><span>/ ${detail.target} ${detail.unit}</span></div>
+          <div class="ring-legend"><span><i></i>Consumidas</span><strong>0 ${detail.unit}</strong><span><i></i>Restantes</span><strong>${detail.remaining} ${detail.unit}</strong></div>
+        </section>
+        ${type === "kcal" ? `<h2>Tu superavit</h2><section class="ft-info-card ft-energy-balance"><p>Este superavit de 350 kcal ya esta incluido en tu objetivo diario. Apunta a ${detail.target} kcal para apoyar tu objetivo.</p><div><span>Gasto</span><b></b><span>Ingesta</span><b></b></div></section>` : ""}
+        <h2>${detail.introTitle}</h2>
+        <section class="ft-info-card ft-text-card">${detail.intro}</section>
+        <h2>${detail.guideTitle}</h2>
+        ${macroSourceList(detail)}
+        <h2>${detail.qualityTitle}</h2>
+        <section class="ft-info-card ft-text-card">${detail.quality}</section>
+        <h2>Consejos</h2>
+        <section class="ft-info-card ft-advice-list">
+          ${detail.advice.map((item, index) => `<div><span>${index + 1}</span><p><strong>${item[0]}</strong><small>${item[1]}</small></p></div>`).join("")}
+        </section>
+      </section>
+    </div>
+  `);
+  document.querySelectorAll(".ft-modal-scrim, .ft-close").forEach(button => {
+    button.addEventListener("click", () => document.querySelector(".ft-modal")?.remove());
+  });
+}
+
+function showAddSheet() {
+  document.querySelector(".ft-modal")?.remove();
+  const actions = [
+    ["camera", "Escanear mi comida"],
+    ["mic", "Describir mi comida"],
+    ["search", "Buscar"],
+    ["star", "Mis alimentos"],
+    ["walk", "Añadir mi peso"],
+    ["run", "Añadir actividad"]
+  ];
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="ft-modal ft-add-modal">
+      <button class="ft-modal-scrim" type="button" aria-label="Cerrar"></button>
+      <section class="ft-add-sheet" role="dialog" aria-modal="true" aria-label="Añadir">
+        <span class="ft-sheet-handle"></span>
+        <h2>Añadir</h2>
+        <div class="ft-add-grid">
+          ${actions.map(([icon, label]) => `<button type="button"><span>${appIcon(icon)}</span><strong>${label}</strong></button>`).join("")}
+        </div>
+      </section>
+    </div>
+  `);
+  document.querySelector(".ft-add-grid button:first-child")?.addEventListener("click", () => {
+    document.querySelector(".ft-modal")?.remove();
+    activateTab("products");
+    toggleCameraScan();
+  });
+  document.querySelector(".ft-add-grid button:nth-child(3)")?.addEventListener("click", () => {
+    document.querySelector(".ft-modal")?.remove();
+    activateTab("menu");
+  });
+  document.querySelectorAll(".ft-modal-scrim").forEach(button => {
+    button.addEventListener("click", () => document.querySelector(".ft-modal")?.remove());
+  });
 }
 
 function renderDashboard(menu) {
@@ -1414,6 +1624,54 @@ function renderDashboard(menu) {
     activateTab("recipeDetail");
   });
   renderNearbyStores();
+}
+
+function renderDashboard(menu) {
+  setFoodTruckNav();
+  document.body.classList.toggle("ft-home-mode", document.querySelector("#dashboard")?.classList.contains("is-active"));
+  const targets = {
+    kcal: state.macros.calories || 4050,
+    protein: state.macros.protein || 194,
+    carbs: state.macros.carbs || 616,
+    fat: state.macros.fat || 90
+  };
+  const dashboard = document.querySelector("#dashboard");
+  document.querySelector(".app-header h1").textContent = "FoodTruck";
+  document.querySelector(".app-header").classList.add("micron-header");
+  dashboard.innerHTML = `
+    <section class="foodtruck-home-screen">
+      <div class="ios-statusbar" aria-hidden="true">
+        <strong>22:30</strong>
+        <span class="status-muted"></span>
+        <span class="status-icons"><i></i><i></i><b>29</b></span>
+      </div>
+      <header class="ft-home-header">
+        <h1>FoodTruck</h1>
+      </header>
+      <div class="ft-week-row" aria-label="Semana">
+        ${["L", "M", "X", "J", "V", "S", "D"].map((letter, index) => `<button class="${index === 4 ? "is-today" : ""}" type="button"><strong>${letter}</strong><span>${[27, 28, 29, 30, 31, 1, 2][index]}</span></button>`).join("")}
+      </div>
+      <button class="ft-calorie-home-card" type="button" data-macro-detail="kcal">
+        <span><strong>${targets.kcal}</strong><small>Calorias restantes</small></span>
+        <b>${macroSymbol("kcal")}</b>
+      </button>
+      <div class="ft-macro-home-grid">
+        <button type="button" data-macro-detail="protein"><strong>${targets.protein}g</strong><span>Proteinas</span><b>${macroSymbol("protein")}</b></button>
+        <button type="button" data-macro-detail="carbs"><strong>${targets.carbs}g</strong><span>Carbohidratos</span><b>${macroSymbol("carbs")}</b></button>
+        <button type="button" data-macro-detail="fat"><strong>${targets.fat}g</strong><span>Grasas</span><b>${macroSymbol("fat")}</b></button>
+      </div>
+      <h2>Registrado recientemente</h2>
+      <section class="ft-recent-empty">
+        <strong>Aun no has registrado comidas</strong>
+        <span>Pulsa + para añadir tu primera comida del dia.</span>
+      </section>
+      <button class="ft-home-add" type="button" aria-label="Añadir">${appIcon("plus")}</button>
+    </section>
+  `;
+  document.querySelectorAll("[data-macro-detail]").forEach(button => {
+    button.addEventListener("click", () => showMacroDetail(button.dataset.macroDetail));
+  });
+  document.querySelector(".ft-home-add")?.addEventListener("click", showAddSheet);
 }
 
 function renderMenu(menu) {
@@ -1729,6 +1987,7 @@ function activateTab(tabId) {
   document.querySelectorAll(".tab, .view").forEach(el => el.classList.remove("is-active"));
   document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("is-active"));
   document.querySelector(`#${tabId}`).classList.add("is-active");
+  document.body.classList.toggle("ft-home-mode", tabId === "dashboard");
 }
 
 function renderDateLabel() {
@@ -1845,7 +2104,7 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=7");
+  navigator.serviceWorker.register("./sw.js?v=8");
 }
 
 const onboardingSteps = [
