@@ -1287,6 +1287,317 @@ function renderPrices(menu) {
   }).join("");
 }
 
+recipeImages.push(
+  "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=78",
+  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=78"
+);
+
+function macroSymbol(type) {
+  return `<span class="macro-symbol macro-${type}" aria-hidden="true"></span>`;
+}
+
+function macroToken(type, value, unit) {
+  return `<span class="macro-token">${macroSymbol(type)}<strong>${value}</strong><small>${unit}</small></span>`;
+}
+
+function recipeDifficulty(recipe) {
+  if (recipe.minutes <= 15) return "Easy";
+  if (recipe.minutes <= 35) return "Medium";
+  return "Avanzado";
+}
+
+function renderDashboard(menu) {
+  const mealPlan = menu.flatMap((recipe, index) => [
+    displayRecipe(recipes[(index + 7 + state.menuOffset) % recipes.length]),
+    displayRecipe(recipe),
+    displayRecipe(recipes[(index + 14 + state.menuOffset) % recipes.length])
+  ]);
+  const items = aggregateIngredients(menu);
+  const total = items.reduce((sum, item) => sum + bestPriceFor(item.name).price, 0);
+  const macros = weeklyMacros(menu);
+  const daily = {
+    kcal: Math.round(macros.kcal / 7),
+    protein: Math.round(macros.protein / 7),
+    carbs: Math.round(macros.carbs / 7),
+    fat: Math.round(macros.fat / 7)
+  };
+  const today = displayRecipe(menu[3] || menu[0]);
+  const firstStore = bestPriceFor(today.ingredients[0]?.[0]).store;
+  const avgScore = Math.round(menu.reduce((sum, recipe) => sum + recipe.score, 0) / menu.length);
+
+  document.querySelector(".app-header h1").textContent = "FoodTruck";
+  document.querySelector(".app-header").classList.add("micron-header");
+  document.querySelectorAll(".tab").forEach(button => {
+    const names = { dashboard: "FoodTruck", menu: "Recetas", shopping: "Compra", prices: "Precios", macros: "Ajustes" };
+    button.lastChild.textContent = names[button.dataset.tab] || button.textContent;
+  });
+
+  document.querySelector(".hero").innerHTML = `
+    <section class="micron-calorie-card">
+      <div>
+        <strong>${state.macros.calories}</strong>
+        <span>Calorias objetivo</span>
+      </div>
+      <div class="macro-orbit macro-kcal">${macroSymbol("kcal")}</div>
+    </section>
+    <div class="micron-macro-cards">
+      <article><strong>${state.macros.protein}g</strong><span>Proteinas</span><div class="macro-orbit macro-protein">${macroSymbol("protein")}</div></article>
+      <article><strong>${state.macros.carbs}g</strong><span>Carbohidratos</span><div class="macro-orbit macro-carbs">${macroSymbol("carbs")}</div></article>
+      <article><strong>${state.macros.fat}g</strong><span>Grasas</span><div class="macro-orbit macro-fat">${macroSymbol("fat")}</div></article>
+    </div>
+  `;
+
+  document.querySelector(".full-action").textContent = "Ver recetas de la semana";
+  document.querySelector("#summaryCards").innerHTML = `
+    <article class="micron-today-card">
+      <img src="${recipeImage(today)}" alt="">
+      <div>
+        <p>Recomendado hoy</p>
+        <h3>${today.name}</h3>
+        <span>${today.reason}</span>
+        <div class="recipe-metrics">
+          ${macroToken("kcal", today.macros.kcal, "kcal")}
+          ${macroToken("protein", `${today.macros.protein}g`, "")}
+          ${storeLogo(firstStore)}
+        </div>
+        <button id="todayPrepInline" class="primary-button" type="button">Ver preparacion</button>
+      </div>
+    </article>
+    <article class="micron-empty-card">
+      <strong>${avgScore}/100</strong>
+      <span>Score medio semanal</span>
+    </article>
+    <article class="micron-empty-card">
+      <strong>${formatCurrency(total)}</strong>
+      <span>Compra estimada</span>
+    </article>
+  `;
+
+  document.querySelector("#macroBars").innerHTML = `
+    <article class="macro-progress-card">
+      <header><span>${macroSymbol("kcal")} Calorias</span><strong>${daily.kcal} / ${state.macros.calories}</strong></header>
+      ${macroBar("Hoy", daily.kcal, state.macros.calories || 1, "kcal")}
+    </article>
+    <article class="macro-progress-card">
+      <header><span>${macroSymbol("protein")} Proteinas</span><strong>${daily.protein} / ${state.macros.protein}g</strong></header>
+      ${macroBar("Hoy", daily.protein, state.macros.protein || 1, "g")}
+    </article>
+    <article class="macro-progress-card">
+      <header><span>${macroSymbol("carbs")} Carbohidratos</span><strong>${daily.carbs} / ${state.macros.carbs}g</strong></header>
+      ${macroBar("Hoy", daily.carbs, state.macros.carbs || 1, "g")}
+    </article>
+  `;
+
+  document.querySelector("#weeklyTotal").textContent = formatCurrency(total);
+  document.querySelector("#bestStore").textContent = `${items.length} productos comparados`;
+  document.querySelector("#targetCalories").textContent = daily.kcal;
+  document.querySelector("#macroStatus").textContent = `${daily.protein}g prot · ${daily.carbs}g carbs · ${daily.fat}g grasa`;
+  document.querySelector("#todayDish").textContent = today.name;
+  document.querySelector("#todayReason").textContent = today.reason;
+  document.querySelector("#seasonText").textContent = `Temporada: ${currentSeason()}`;
+  document.querySelector("#nearbyCount").textContent = state.nearbyStores.length || stores.length;
+  document.querySelector("#avgScore").innerHTML = `${avgScore}<small>/100</small>`;
+  document.querySelector("#avgScoreBar").style.width = `${avgScore}%`;
+  document.querySelector("#macroScoreBar").style.width = `${Math.min(100, Math.round((daily.protein / (state.macros.protein || 120)) * 100))}%`;
+  document.querySelector("#weekDots").innerHTML = days.map((day, index) => `
+    <button class="micron-day ${index === 4 ? "is-today" : ""}" type="button">
+      <strong>${day[0]}</strong><span>${27 + index}</span>
+    </button>
+  `).join("");
+  document.querySelector("#todayPrepInline")?.addEventListener("click", () => {
+    renderRecipeDetail(today);
+    activateTab("recipeDetail");
+  });
+  renderNearbyStores();
+}
+
+function renderMenu(menu) {
+  currentMenu = menu;
+  currentMenuMeals = [];
+  const allMeals = menu.flatMap((recipe, index) => {
+    const breakfast = displayRecipe(recipes[(index + 7 + state.menuOffset) % recipes.length]);
+    const lunch = displayRecipe(recipe);
+    const dinner = displayRecipe(recipes[(index + 14 + state.menuOffset) % recipes.length]);
+    return [breakfast, lunch, dinner].map((meal, slotIndex) => ({ ...meal, dayName: days[index], slot: mealSlots[slotIndex], slotIndex }));
+  });
+  currentMenuMeals = allMeals;
+
+  document.querySelector("#menuOverview").innerHTML = `
+    <label class="micron-search">
+      <span>Buscar recetas...</span>
+    </label>
+    <div class="micron-segment"><button class="is-active" type="button">Descubrir</button><button type="button">Mis favoritos</button></div>
+    <div class="micron-filter-row">
+      <span>Desayuno</span><span>Comida</span><span>Cena</span><span>Alto en proteinas</span><span>Rapido</span>
+    </div>
+  `;
+
+  document.querySelector("#weekMenu").innerHTML = allMeals.map((meal, index) => {
+    const best = bestPriceFor(meal.ingredients[0]?.[0]);
+    return `
+      <article class="micron-recipe-card" data-meal-index="${index}" role="button" tabindex="0">
+        <button class="favorite-button" type="button" aria-label="Favorito">☆</button>
+        <img src="${recipeImage(meal)}" alt="">
+        <div class="micron-recipe-copy">
+          <div class="meal-mini-line"><span>${meal.slot.label}</span><strong>${meal.dayName}</strong></div>
+          <h3>${meal.name}</h3>
+          <p>${meal.reason}</p>
+          <div class="recipe-metrics">
+            ${macroToken("kcal", meal.macros.kcal, "kcal")}
+            ${macroToken("protein", `${meal.macros.protein}g`, "")}
+            ${macroToken("carbs", `${meal.macros.carbs}g`, "")}
+            ${macroToken("fat", `${meal.macros.fat}g`, "")}
+          </div>
+          <div class="recipe-chips">
+            <span>${meal.minutes} min</span>
+            <span>${recipeDifficulty(meal)}</span>
+            ${storeLogo(best.store)}
+            <strong>${formatCurrency(recipeCost(meal))}</strong>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderRecipeDetail(recipe) {
+  const cost = recipeCost(recipe);
+  const store = bestPriceFor(recipe.ingredients[0]?.[0]).store;
+  const steps = expandPrepSteps(recipe);
+  document.querySelector("#recipeDetailContent").innerHTML = `
+    <header class="micron-detail-hero" style="background-image:linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.55)),url('${recipeImage(recipe)}')">
+      <button class="favorite-button is-floating" type="button" aria-label="Favorito">☆</button>
+      <span>Recetas</span>
+      <h1>${recipe.name}</h1>
+    </header>
+    <section class="detail-meta-card micron-detail-meta">
+      <span>${recipe.minutes} min</span>
+      <span class="detail-score">${recipe.score || scoreRecipe(recipe)}</span>
+      <strong>${formatCurrency(cost)}</strong>
+      ${storeLogo(store)}
+    </section>
+    <section class="detail-macros micron-detail-card">
+      <h2>Macros por racion</h2>
+      <div class="recipe-metrics detail-icons">
+        ${macroToken("kcal", recipe.macros.kcal, "kcal")}
+        ${macroToken("protein", `${recipe.macros.protein}g`, "proteina")}
+        ${macroToken("carbs", `${recipe.macros.carbs}g`, "carbos")}
+        ${macroToken("fat", `${recipe.macros.fat}g`, "grasa")}
+      </div>
+    </section>
+    <section class="micron-detail-card portions-card">
+      <h2>Raciones</h2>
+      <span>Rinde 1 racion</span>
+      <div><button class="is-active" type="button">1x</button><button type="button">2x</button><button type="button">3x</button><button type="button">4x</button></div>
+    </section>
+    <section class="micron-detail-card">
+      <h2>Ingredientes</h2>
+      <ul class="ingredient-list micron-ingredients">
+        ${recipe.ingredients.map(([name, amount, unit]) => `<li><span>${name}</span><strong>${amount} ${unit}</strong></li>`).join("")}
+      </ul>
+    </section>
+    <section class="micron-detail-card">
+      <h2>Instrucciones</h2>
+      <ol class="step-list micron-steps">
+        ${steps.map((step, index) => `<li><span>${index + 1}</span><p>${step}</p></li>`).join("")}
+      </ol>
+    </section>
+    <section class="micron-detail-card">
+      <h2>Micronutrientes</h2>
+      <div class="micro-grid">
+        ${["Zn", "Se", "Fib", "K", "C", "Fe", "B9", "Ca"].map((item, index) => `<span style="--ring:${35 + index * 6}%">${item}</span>`).join("")}
+      </div>
+    </section>
+    <button class="add-diary-button" type="button">+ Añadir al diario</button>
+  `;
+}
+
+function renderOnlineMeals(meals) {
+  const panel = document.querySelector("#onlineMealsPanel");
+  const list = document.querySelector("#onlineMealsList");
+  panel.hidden = false;
+  list.innerHTML = meals.map((meal, index) => {
+    const best = bestPriceFor(meal.ingredients[0]?.[0]);
+    return `
+      <article class="micron-recipe-card compact">
+        <button class="favorite-button" type="button" aria-label="Favorito">☆</button>
+        <img src="${recipeImage(meal)}" alt="">
+        <div class="micron-recipe-copy">
+          <div class="meal-mini-line"><span>Idea online</span><strong>${meal.score}/100</strong></div>
+          <h3>${meal.name}</h3>
+          <p>${meal.reason}</p>
+          <div class="recipe-metrics">
+            ${macroToken("kcal", meal.macros.kcal, "kcal")}
+            ${macroToken("protein", `${meal.macros.protein}g`, "")}
+            ${macroToken("carbs", `${meal.macros.carbs}g`, "")}
+          </div>
+          <button class="primary-button online-prep-toggle" type="button" data-online-index="${index}">Ver preparacion</button>
+          <div class="recipe-chips">${storeLogo(best.store)}<strong>${formatCurrency(recipeCost(meal))}</strong></div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderMacroResult() {
+  const calculated = calculateMacroProfile();
+  document.querySelector("#macroResult").innerHTML = `
+    <section class="plan-ready-card">
+      <div class="check-circle">✓</div>
+      <h2>Tu plan esta listo</h2>
+      <p>Objetivos diarios calculados con tu TMB, actividad y objetivo.</p>
+    </section>
+    <section class="daily-goals">
+      <div>${macroSymbol("kcal")}<span>Calorias</span><strong>${calculated.calories}<small> kcal</small></strong></div>
+      <div>${macroSymbol("protein")}<span>Proteinas</span><strong>${calculated.protein}<small> g</small></strong></div>
+      <div>${macroSymbol("carbs")}<span>Carbohidratos</span><strong>${calculated.carbs}<small> g</small></strong></div>
+      <div>${macroSymbol("fat")}<span>Grasas</span><strong>${calculated.fat}<small> g</small></strong></div>
+    </section>
+    <section class="micron-progress-card">
+      <article><span>BMI</span><strong>${(calculated.weight / ((calculated.height / 100) ** 2)).toFixed(1)}</strong><em>Normal</em></article>
+      <article><span>TDEE</span><strong>${Math.round(calculated.bmr * calculated.activity)}</strong><em>kcal/dia</em></article>
+    </section>
+  `;
+}
+
+function renderProducts() {
+  const preview = getProductFromForm();
+  const score = productScore(preview);
+  const letter = scoreLetter(score);
+  document.querySelector("#productScorePreview").innerHTML = `
+    <section class="add-sheet-preview">
+      <h2>Añadir</h2>
+      <div>
+        <button type="button" id="sheetScanShortcut">Camara</button>
+        <button type="button">Describir comida</button>
+        <button type="button">Buscar</button>
+        <button type="button">Mis alimentos</button>
+        <button type="button">Añadir peso</button>
+        <button type="button">Actividad</button>
+      </div>
+      <strong>Score ${letter} · ${score}/100</strong>
+      <p>El score premia proteina y fibra, y penaliza exceso de calorias, azucar, grasa saturada y precio alto.</p>
+    </section>
+  `;
+  document.querySelector("#sheetScanShortcut")?.addEventListener("click", toggleCameraScan);
+  document.querySelector("#productList").innerHTML = state.products.map(product => {
+    const itemScore = productScore(product);
+    const itemLetter = scoreLetter(itemScore);
+    return `
+      <article class="product-item micron-product-item">
+        <div>
+          <strong>${product.name}</strong>
+          <span>${product.barcode}</span>
+          <small>${product.kcal || 0} kcal · ${product.protein || 0} g proteina · ${formatCurrency(product.price)}</small>
+        </div>
+        <b class="score-badge score-${itemLetter.toLowerCase()}">${itemLetter} ${itemScore}</b>
+      </article>
+    `;
+  }).join("");
+}
+
 function renderApp() {
   const menu = filteredRecipes();
   renderMenu(menu);
@@ -1443,7 +1754,7 @@ document.querySelector("#shoppingList").addEventListener("change", event => {
 });
 
 document.querySelector("#weekMenu").addEventListener("click", event => {
-  const trigger = event.target.closest(".prep-toggle, .meal-row");
+  const trigger = event.target.closest(".prep-toggle, .meal-row, .micron-recipe-card");
   if (!trigger) return;
   const recipe = trigger.dataset.mealIndex
     ? currentMenuMeals[Number(trigger.dataset.mealIndex)]
@@ -1531,7 +1842,7 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=5");
+  navigator.serviceWorker.register("./sw.js?v=6");
 }
 
 loadMacroForm();
