@@ -1394,13 +1394,16 @@ function renderDashboard(menu) {
   document.querySelector("#bestStore").textContent = `${items.length} productos comparados`;
   document.querySelector("#targetCalories").textContent = daily.kcal;
   document.querySelector("#macroStatus").textContent = `${daily.protein}g prot · ${daily.carbs}g carbs · ${daily.fat}g grasa`;
-  document.querySelector("#todayDish").textContent = today.name;
-  document.querySelector("#todayReason").textContent = today.reason;
-  document.querySelector("#seasonText").textContent = `Temporada: ${currentSeason()}`;
-  document.querySelector("#nearbyCount").textContent = state.nearbyStores.length || stores.length;
-  document.querySelector("#avgScore").innerHTML = `${avgScore}<small>/100</small>`;
-  document.querySelector("#avgScoreBar").style.width = `${avgScore}%`;
-  document.querySelector("#macroScoreBar").style.width = `${Math.min(100, Math.round((daily.protein / (state.macros.protein || 120)) * 100))}%`;
+  const seasonText = document.querySelector("#seasonText");
+  const nearbyCount = document.querySelector("#nearbyCount");
+  const avgScoreNode = document.querySelector("#avgScore");
+  const avgScoreBar = document.querySelector("#avgScoreBar");
+  const macroScoreBar = document.querySelector("#macroScoreBar");
+  if (seasonText) seasonText.textContent = `Temporada: ${currentSeason()}`;
+  if (nearbyCount) nearbyCount.textContent = state.nearbyStores.length || stores.length;
+  if (avgScoreNode) avgScoreNode.innerHTML = `${avgScore}<small>/100</small>`;
+  if (avgScoreBar) avgScoreBar.style.width = `${avgScore}%`;
+  if (macroScoreBar) macroScoreBar.style.width = `${Math.min(100, Math.round((daily.protein / (state.macros.protein || 120)) * 100))}%`;
   document.querySelector("#weekDots").innerHTML = days.map((day, index) => `
     <button class="micron-day ${index === 4 ? "is-today" : ""}" type="button">
       <strong>${day[0]}</strong><span>${27 + index}</span>
@@ -1842,9 +1845,309 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=6");
+  navigator.serviceWorker.register("./sw.js?v=7");
+}
+
+const onboardingSteps = [
+  {
+    key: "name",
+    title: "¿Cuál es tu nombre?",
+    subtitle: "Lo usaremos para personalizar tu plan y tus recordatorios.",
+    type: "text",
+    placeholder: "Pau"
+  },
+  {
+    key: "sex",
+    title: "Tu género",
+    subtitle: "Para crear un plan que se adapte a ti.",
+    type: "options",
+    options: [
+      ["male", "Hombre"],
+      ["female", "Mujer"]
+    ]
+  },
+  {
+    key: "age",
+    title: "Tu fecha de nacimiento",
+    subtitle: "Para calcular tu metabolismo basal.",
+    type: "number",
+    unit: "años",
+    min: 14,
+    max: 80,
+    defaultValue: 21
+  },
+  {
+    key: "height",
+    title: "Tu altura",
+    subtitle: "Ajustaremos tus necesidades a tu composición corporal.",
+    type: "number",
+    unit: "cm",
+    min: 140,
+    max: 220,
+    defaultValue: 175
+  },
+  {
+    key: "weight",
+    title: "Tu peso actual",
+    subtitle: "Ajusta tu peso actual. Calcularemos tu IMC.",
+    type: "number",
+    unit: "kg",
+    min: 40,
+    max: 160,
+    defaultValue: 70
+  },
+  {
+    key: "sport",
+    title: "¿Con qué frecuencia haces deporte?",
+    subtitle: "Calcula tus sesiones semanales de deporte, cardio o fuerza.",
+    type: "options",
+    options: [
+      ["0", "0 sesiones / semana"],
+      ["2", "1-3 sesiones / semana"],
+      ["5", "4-6 sesiones / semana"],
+      ["7", "7+ sesiones / semana"]
+    ]
+  },
+  {
+    key: "activity",
+    title: "¿Cómo de activo eres en tu día a día?",
+    subtitle: "Tu actividad fuera del ejercicio: caminar, recados, trabajo.",
+    type: "options",
+    options: [
+      ["1.2", "Sedentario", "Normalmente menos de 5000 pasos al día"],
+      ["1.375", "Ligeramente activo", "Normalmente entre 5000 y 8000 pasos al día"],
+      ["1.55", "Activo", "Normalmente entre 8000 y 12 000 pasos al día"],
+      ["1.725", "Muy activo", "Normalmente más de 12 000 pasos al día"]
+    ]
+  },
+  {
+    key: "goal",
+    title: "Tu objetivo",
+    subtitle: "Esto nos ayuda a adaptar tus metas.",
+    type: "options",
+    options: [
+      ["lose", "Perder grasa"],
+      ["recomp", "Recomposición corporal"],
+      ["gain", "Ganar músculo"],
+      ["healthy", "Comer más sano"]
+    ]
+  },
+  {
+    key: "diet",
+    title: "Tu estilo de alimentación",
+    subtitle: "FoodTruck usará esto para elegir platos.",
+    type: "options",
+    options: [
+      ["classic", "Clásica"],
+      ["pescetarian", "Pescetariana"],
+      ["vegetarian", "Vegetariana"],
+      ["vegan", "Vegana"]
+    ]
+  },
+  {
+    key: "obstacles",
+    title: "¿Cuáles son tus obstáculos?",
+    subtitle: "Selecciona todos los que apliquen.",
+    type: "multi",
+    options: [
+      ["constancy", "Falta de constancia"],
+      ["habits", "Hábitos de alimentación"],
+      ["support", "Falta de apoyo"],
+      ["schedule", "Horario ajustado"],
+      ["ideas", "Falta de ideas para comidas"]
+    ]
+  },
+  {
+    key: "pace",
+    title: "¿A qué ritmo quieres lograrlo?",
+    subtitle: "Se recomienda un ritmo moderado para resultados duraderos.",
+    type: "slider",
+    min: 0.2,
+    max: 0.8,
+    defaultValue: 0.4,
+    unit: "kg"
+  },
+  {
+    key: "reminders",
+    title: "Recordatorios diarios",
+    subtitle: "Recibe avisos para registrar tus comidas y mantener el rumbo.",
+    type: "reminders"
+  }
+];
+
+const onboardingDefaults = {
+  name: "",
+  sex: "male",
+  age: 21,
+  height: 175,
+  weight: 70,
+  sport: "2",
+  activity: "1.55",
+  goal: "gain",
+  diet: "classic",
+  obstacles: ["schedule", "ideas"],
+  pace: 0.4,
+  reminders: true
+};
+
+let onboardingIndex = 0;
+let onboardingAnswers = readJson("foodtruckProfile", onboardingDefaults);
+
+function initOnboarding() {
+  if (new URLSearchParams(location.search).get("resetProfile") === "1") {
+    localStorage.removeItem("foodtruckOnboardingComplete");
+    localStorage.removeItem("foodtruckProfile");
+  }
+  if (localStorage.getItem("foodtruckOnboardingComplete") === "true") return;
+  document.body.insertAdjacentHTML("beforeend", `<section id="onboarding" class="onboarding-flow"></section>`);
+  renderOnboarding();
+}
+
+function renderOnboarding() {
+  const step = onboardingSteps[onboardingIndex];
+  const progress = ((onboardingIndex + 1) / onboardingSteps.length) * 100;
+  const back = onboardingIndex > 0 ? `<button id="onboardingBack" class="onboarding-back" type="button">‹</button>` : `<span></span>`;
+  document.querySelector("#onboarding").innerHTML = `
+    <header class="onboarding-top">
+      ${back}
+      <div class="onboarding-progress"><span style="width:${progress}%"></span></div>
+      <button class="language-pill" type="button">🇪🇸</button>
+    </header>
+    <main class="onboarding-main">
+      <h1>${step.title}</h1>
+      <p>${step.subtitle}</p>
+      ${renderOnboardingControl(step)}
+    </main>
+    <footer class="onboarding-footer">
+      <button id="onboardingNext" class="onboarding-continue" type="button">${onboardingIndex === onboardingSteps.length - 1 ? "Empezar" : "Continuar"} ›</button>
+    </footer>
+  `;
+  document.querySelector("#onboardingBack")?.addEventListener("click", () => {
+    onboardingIndex = Math.max(0, onboardingIndex - 1);
+    renderOnboarding();
+  });
+  document.querySelector("#onboardingNext").addEventListener("click", nextOnboardingStep);
+  attachOnboardingHandlers(step);
+}
+
+function renderOnboardingControl(step) {
+  const value = onboardingAnswers[step.key] ?? step.defaultValue;
+  if (step.type === "text") {
+    return `<input id="onboardingText" class="onboarding-input" value="${value || ""}" placeholder="${step.placeholder || ""}" autocomplete="given-name">`;
+  }
+  if (step.type === "number") {
+    const bmi = step.key === "weight"
+      ? `<section class="onboarding-bmi"><span>IMC</span><strong>${(Number(value) / ((Number(onboardingAnswers.height || 175) / 100) ** 2)).toFixed(1)}</strong><em>Normal</em><div></div></section>`
+      : "";
+    return `
+      <section class="onboarding-number">
+        <div class="number-badge">${step.key === "height" ? "▥" : step.key === "age" ? "▦" : "▰"}</div>
+        <strong>${value} ${step.unit}</strong>
+        <input id="onboardingRange" type="range" min="${step.min}" max="${step.max}" value="${value}">
+        ${bmi}
+      </section>
+    `;
+  }
+  if (step.type === "options" || step.type === "multi") {
+    const selected = step.type === "multi" ? onboardingAnswers[step.key] || [] : [String(onboardingAnswers[step.key] ?? step.options[0][0])];
+    return `
+      <div class="onboarding-options">
+        ${step.options.map(([key, label, helper]) => `
+          <button class="onboarding-option ${selected.includes(String(key)) ? "is-selected" : ""}" data-value="${key}" type="button">
+            <span>${label}</span>
+            ${helper ? `<small>${helper}</small>` : ""}
+            <b>✓</b>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+  if (step.type === "slider") {
+    const label = Number(value).toFixed(1);
+    return `
+      <section class="onboarding-pace">
+        <span>Por semana</span>
+        <strong>${label} ${step.unit}</strong>
+        <input id="onboardingRange" type="range" min="${step.min}" max="${step.max}" step="0.1" value="${value}">
+        <article><span>Fecha objetivo estimada</span><strong>22 de septiembre de 2026</strong><small>Sé constante para alcanzar tu objetivo</small></article>
+        <div><span>Lento</span><b>Moderado</b><span>Rápido</span></div>
+      </section>
+    `;
+  }
+  return `
+    <section class="onboarding-reminders">
+      <article><b>i</b><span><strong>Los recordatorios aumentan tus probabilidades de éxito.</strong> Podrás ajustarlos más tarde en Ajustes.</span></article>
+      <button class="onboarding-toggle is-selected" data-value="true" type="button"><span>Activar recordatorios</span><b></b></button>
+      <div class="meal-times">
+        <span>Desayuno <strong>7:30</strong></span>
+        <span>Comida <strong>12:30</strong></span>
+        <span>Cena <strong>19:30</strong></span>
+      </div>
+    </section>
+  `;
+}
+
+function attachOnboardingHandlers(step) {
+  document.querySelector("#onboardingText")?.addEventListener("input", event => {
+    onboardingAnswers[step.key] = event.target.value.trim();
+  });
+  document.querySelector("#onboardingRange")?.addEventListener("input", event => {
+    onboardingAnswers[step.key] = Number(event.target.value);
+    renderOnboarding();
+  });
+  document.querySelectorAll(".onboarding-option").forEach(button => {
+    button.addEventListener("click", () => {
+      const value = button.dataset.value;
+      if (step.type === "multi") {
+        const current = new Set(onboardingAnswers[step.key] || []);
+        current.has(value) ? current.delete(value) : current.add(value);
+        onboardingAnswers[step.key] = [...current];
+      } else {
+        onboardingAnswers[step.key] = value;
+      }
+      renderOnboarding();
+    });
+  });
+}
+
+function nextOnboardingStep() {
+  if (onboardingIndex < onboardingSteps.length - 1) {
+    onboardingIndex += 1;
+    renderOnboarding();
+    return;
+  }
+  completeOnboarding();
+}
+
+function completeOnboarding() {
+  const goalOffset = onboardingAnswers.goal === "lose" ? -350 : onboardingAnswers.goal === "gain" ? 350 : 0;
+  const profile = {
+    sex: onboardingAnswers.sex || "male",
+    age: Number(onboardingAnswers.age) || 21,
+    height: Number(onboardingAnswers.height) || 175,
+    weight: Number(onboardingAnswers.weight) || 70,
+    activity: Number(onboardingAnswers.activity) || 1.55,
+    goalOffset,
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0
+  };
+  const base = 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + (profile.sex === "male" ? 5 : -161);
+  profile.calories = Math.round(base * profile.activity + goalOffset);
+  profile.protein = Math.round(profile.weight * 1.8);
+  profile.fat = Math.round((profile.calories * 0.28) / 9);
+  profile.carbs = Math.max(0, Math.round((profile.calories - profile.protein * 4 - profile.fat * 9) / 4));
+  state.macros = profile;
+  localStorage.setItem("macroProfile", JSON.stringify(profile));
+  localStorage.setItem("foodtruckProfile", JSON.stringify(onboardingAnswers));
+  localStorage.setItem("foodtruckOnboardingComplete", "true");
+  document.querySelector("#onboarding")?.remove();
+  loadMacroForm();
+  renderApp();
 }
 
 loadMacroForm();
 renderDateLabel();
 renderApp();
+initOnboarding();
