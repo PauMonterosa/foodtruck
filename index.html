@@ -10,7 +10,13 @@
 <link rel="canonical" href="https://www.fud-ai.app/">
 <link rel="alternate" href="https://www.fud-ai.app/" hreflang="en">
 <link rel="alternate" href="https://www.fud-ai.app/" hreflang="x-default">
-<meta name="theme-color" content="#FF375F">
+<meta name="theme-color" content="#7c5cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FoodTruck">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/pwa/icon-180.png">
 <meta name="apple-itunes-app" content="app-id=6758935726">
 <!-- Open Graph (Facebook · WhatsApp · LinkedIn · iMessage · Discord · Slack) -->
 <meta property="og:type" content="website">
@@ -804,6 +810,11 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
     document.querySelectorAll('.chapter, .process-step, .faq-item, .stat-card, .section-head, .cta-content')
       .forEach(el => { el.classList.add('reveal'); io.observe(el); });
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
   }
 </script>
 </body>
