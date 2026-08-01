@@ -4213,7 +4213,9 @@ struct ProfileView: View {
                 // Support stays separate and immediately visible before About. App Review
                 // treats external developer-donation links as digital payments (guideline
                 // 3.1.1), so iOS uses the native consumable purchases here.
+                #if !LOCAL_BUILD
                 TipJarSettingsSection()
+                #endif
 
                 // About — folded in from the former About tab so it's the last
                 // section of Settings (Home / Progress / Coach / Settings = 4 tabs).

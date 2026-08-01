@@ -39,9 +39,11 @@ struct calorietrackerApp: App {
     }
 
     init() {
+        #if !LOCAL_BUILD
         // Tip-jar IAPs are tracked through RevenueCat (public SDK key, safe to ship).
         Purchases.logLevel = .warn
         Purchases.configure(withAPIKey: "appl_kOERxwXPyEUPZVCKhuuuNnUuGUZ")
+        #endif
         // Derive the split height/weight unit prefs from the legacy useMetric flag
         // before any view reads them.
         UnitPreferenceMigration.runIfNeeded()

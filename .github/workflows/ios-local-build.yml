@@ -1,0 +1,45 @@
+name: iOS Local Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/calorietracker/**"
+      - "ios/calorietracker.xcodeproj/**"
+      - ".github/workflows/ios-local-build.yml"
+  pull_request:
+    paths:
+      - "ios/calorietracker/**"
+      - "ios/calorietracker.xcodeproj/**"
+      - ".github/workflows/ios-local-build.yml"
+
+jobs:
+  build-main-app:
+    name: Build calorietracker for iPhone Simulator
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild \
+            -resolvePackageDependencies \
+            -project ios/calorietracker.xcodeproj \
+            -scheme calorietracker
+
+      - name: Build app target
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/calorietracker.xcodeproj \
+            -scheme calorietracker \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO
