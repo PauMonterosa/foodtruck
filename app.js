@@ -1672,7 +1672,7 @@ function renderDashboard(menu) {
       </div>
       <h2>Registrado recientemente</h2>
       <section class="ft-recent-empty">
-        <strong>Aun no has registrado comidas</strong>
+        <strong>Aún no has registrado comidas</strong>
         <span>Pulsa + para añadir tu primera comida del dia.</span>
       </section>
       <button class="ft-home-add" type="button" aria-label="Añadir">${appIcon("plus")}</button>
@@ -2119,7 +2119,7 @@ document.querySelector("#installButton").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=10");
+  navigator.serviceWorker.register("./sw.js?v=11");
 }
 
 const onboardingSteps = [
@@ -2584,3 +2584,264 @@ loadMacroForm();
 renderDateLabel();
 renderApp();
 initOnboarding();
+
+(() => {
+  const profileKey = "foodtruckFudProfileV2";
+  const entriesKey = "foodtruckFudEntriesV2";
+
+  const icons = {
+    home: `<svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>`,
+    clipboard: `<svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8l1-3Z"/><path d="M7 6H5v15h14V6h-2"/><path d="M8 12h8M8 16h8"/></svg>`,
+    people: `<svg viewBox="0 0 24 24"><path d="M8.5 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M2.5 21a6 6 0 0 1 12 0"/><path d="M16.5 11.5a3.5 3.5 0 1 0 0-7"/><path d="M15.5 15a5.5 5.5 0 0 1 6 5"/></svg>`,
+    book: `<svg viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z"/><path d="M4 5.5A3.5 3.5 0 0 1 7.5 9H20"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a8 8 0 0 0 .1-1l2-1.5-2-3.5-2.4 1a8 8 0 0 0-1.7-1L15 6.5h-6L8.6 9a8 8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a8 8 0 0 0 .1 1l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 1.7 1l.4 2.5h6l.4-2.5a8 8 0 0 0 1.7-1l2.4 1 2-3.5-2.2-1.5Z"/></svg>`,
+    plus: `<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>`,
+    flame: `<svg viewBox="0 0 24 24"><path d="M13.5 2S15 6 11 9.5c-2.6 2.3-3.5 4.5-2.1 6.5 1.8 2.6 6.5 2.3 8.1-.7 1.8-3.3-.4-6-2.4-8.2-.5 2-1.5 3-3.1 3.7.8-2.7 2-4.8 2-8.8Z"/></svg>`,
+    bolt: `<svg viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z"/></svg>`,
+    leaf: `<svg viewBox="0 0 24 24"><path d="M20 4C10 4 5 9 5 17c0 2 1 3 3 3 8 0 12-8 12-16Z"/><path d="M5 19c3-5 7-7 12-8"/></svg>`,
+    drop: `<svg viewBox="0 0 24 24"><path d="M12 3s7 7.2 7 12.2A7 7 0 1 1 5 15.2C5 10.2 12 3 12 3Z"/></svg>`,
+    camera: `<svg viewBox="0 0 24 24"><path d="M4 8h4l1.5-2h5L16 8h4v11H4V8Z"/><path d="M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/></svg>`,
+    mic: `<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>`,
+    search: `<svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/><path d="m16 16 5 5"/></svg>`,
+    star: `<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>`,
+    walk: `<svg viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><path d="m10 22 2-6-3-3 1.5-3.5L15 12l2 4M8 12l-3 2M15 8l3 2"/></svg>`,
+    run: `<svg viewBox="0 0 24 24"><path d="M14 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><path d="m6 22 4-5-2-4 3-4 3 3h4M13 17l4 5M5 12l3-2"/></svg>`,
+    sun: `<svg viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>`,
+    fork: `<svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v8M10 3v8M4 11h6M7 11v10M17 3v18M17 3c3 2 3 8 0 10"/></svg>`
+  };
+
+  const meals = [
+    { title: "Overnight oats de chía, queso fresco batido y arándanos", text: "Desayuno preparado la noche anterior: saciante, rico en fibra y proteínas.", kcal: 422, protein: 23.4, carbs: 55, fat: 10.9, min: 5, type: "Desayuno", accent: "violet", ingredients: ["60 g copos de avena", "180 g queso fresco batido", "10 g chía", "80 g arándanos", "Canela"], steps: ["Mezcla avena, chía y queso fresco.", "Refrigera durante la noche.", "Añade arándanos y canela al servir."] },
+    { title: "Quinoa bowl con pollo, aguacate y feta", text: "Bol moderno, colorido y ultranutritivo con proteína magra y grasas saludables.", kcal: 551, protein: 44.5, carbs: 43.8, fat: 19.9, min: 25, type: "Comida", accent: "green", ingredients: ["160 g pechuga de pollo", "70 g quinoa", "1/2 aguacate", "40 g feta", "Pepino y lima"], steps: ["Cuece la quinoa 15 minutos.", "Marca el pollo a la plancha.", "Monta el bol con verduras y feta.", "Termina con lima y sal."] },
+    { title: "Lasaña vegetariana de calabacín y queso de cabra", text: "Una lasaña ligera donde parte de la pasta se cambia por láminas de calabacín.", kcal: 324, protein: 16.9, carbs: 42, fat: 10.1, min: 50, type: "Cena", accent: "amber", ingredients: ["1 calabacín", "120 g tomate triturado", "60 g queso de cabra", "Láminas de lasaña", "Albahaca"], steps: ["Corta el calabacín fino.", "Alterna capas de tomate, pasta y calabacín.", "Añade queso de cabra.", "Hornea 25 minutos."] }
+  ];
+
+  const macroData = {
+    kcal: { title: "Calorías", unit: "kcal", color: "#ff5a1f", icon: icons.flame, target: 4050, body: "Una caloría es una unidad de energía: el combustible que tu cuerpo extrae de lo que comes. La diferencia entre lo que aportas y gastas marca la trayectoria de tu peso.", tips: ["Prioriza alimentos densos en nutrientes", "Cuida las calorías líquidas", "Ajusta en pasos pequeños"] },
+    protein: { title: "Proteínas", unit: "g", color: "#4aa3ff", icon: icons.bolt, target: 194, body: "La proteína construye y repara músculo, enzimas y hormonas. También es el macro que más sacia.", tips: ["Pollo cocinado: 30 g", "Huevos: 19 g", "Yogur griego: 20 g", "Tofu firme: 24 g"] },
+    carbs: { title: "Carbohidratos", unit: "g", color: "#33c66a", icon: icons.leaf, target: 616, body: "Los carbohidratos cargan tus entrenos y ayudan a rendir. Prioriza cereales, tubérculos, fruta y legumbres.", tips: ["Avena y arroz para energía estable", "Fruta antes del entrenamiento", "Legumbres para fibra"] },
+    fat: { title: "Grasas", unit: "g", color: "#ffc400", icon: icons.drop, target: 90, body: "Las grasas apoyan hormonas, saciedad y absorción de vitaminas. Elige aceite de oliva, frutos secos, aguacate y pescado azul.", tips: ["Aceite de oliva: mide cantidad", "Frutos secos: pequeños puñados", "Pescado azul dos veces por semana"] }
+  };
+
+  let screen = "home";
+  let sheet = null;
+
+  function hasProfile() {
+    return localStorage.getItem(profileKey) === "true";
+  }
+
+  function saveProfile() {
+    localStorage.setItem(profileKey, "true");
+  }
+
+  function renderIcon(name) {
+    return icons[name] || "";
+  }
+
+  function tabButton(id, label, icon, badge = "") {
+    return `<button class="fa-tab ${screen === id ? "is-active" : ""}" data-tab="${id}" type="button">
+      <span>${renderIcon(icon)}${badge ? `<b>${badge}</b>` : ""}</span><em>${label}</em>
+    </button>`;
+  }
+
+  function bottomNav() {
+    return `<nav class="fa-bottom-nav">
+      ${tabButton("home", "FoodTruck", "home")}
+      ${tabButton("progress", "Progreso", "clipboard")}
+      ${tabButton("friends", "Amigos", "people", "1")}
+      ${tabButton("recipes", "Recetas", "book")}
+      ${tabButton("settings", "Ajustes", "gear")}
+    </nav>`;
+  }
+
+  function weekStrip() {
+    return `<div class="fa-week">${["L","M","X","J","V","S","D"].map((d, i) => `<button class="${i === 4 ? "is-today" : ""}" type="button"><strong>${d}</strong><span>${[27,28,29,30,31,1,2][i]}</span></button>`).join("")}</div>`;
+  }
+
+  function macroCircle(kind, value, label) {
+    const macro = macroData[kind];
+    return `<button class="fa-macro-card" data-macro="${kind}" type="button">
+      <strong>${value}${kind === "kcal" ? "" : "g"}</strong>
+      <span>${label}</span>
+      <i style="color:${macro.color}">${macro.icon}</i>
+    </button>`;
+  }
+
+  function homeScreen() {
+    return `<main class="fa-phone fa-home">
+      <header class="fa-title"><h1>FoodTruck</h1></header>
+      ${weekStrip()}
+      <button class="fa-cal-card" data-macro="kcal" type="button">
+        <div><strong>4050</strong><span>Calorías restantes</span></div>
+        <i>${icons.flame}</i>
+      </button>
+      <section class="fa-macro-row">
+        ${macroCircle("protein", 194, "Proteínas")}
+        ${macroCircle("carbs", 616, "Carbohidratos")}
+        ${macroCircle("fat", 90, "Grasas")}
+      </section>
+      <h2>Registrado recientemente</h2>
+      <section class="fa-empty-card">
+        <strong>Aún no has registrado comidas</strong>
+        <p>Pulsa + para añadir tu primera comida del día.</p>
+      </section>
+      <button class="fa-fab" type="button" aria-label="Añadir">${icons.plus}</button>
+      ${bottomNav()}
+    </main>`;
+  }
+
+  function recipesScreen() {
+    return `<main class="fa-phone fa-recipes">
+      <h1>Recetas</h1>
+      <label class="fa-search">${icons.search}<input placeholder="Buscar recetas..."></label>
+      <div class="fa-segment"><button class="is-active">Descubrir</button><button>Mis favoritos</button></div>
+      <div class="fa-chips"><button>${icons.sun} Desayuno</button><button>${icons.fork} Comida</button><button>${icons.moon} Cena</button><button>Alto en proteínas</button><button>Rápido</button></div>
+      ${meals.map((meal, index) => recipeCard(meal, index)).join("")}
+      <button class="fa-fab" type="button" aria-label="Añadir">${icons.plus}</button>
+      ${bottomNav()}
+    </main>`;
+  }
+
+  function recipeCard(meal, index) {
+    return `<article class="fa-recipe-card" data-recipe="${index}">
+      <div class="fa-food-visual ${meal.accent}"><button>${icons.star}</button></div>
+      <section>
+        <h2>${meal.title}</h2>
+        <p>${meal.text}</p>
+        <div class="fa-nutri-row">${nutri("kcal", meal.kcal, "kcal")}${nutri("protein", meal.protein, "g")}${nutri("carbs", meal.carbs, "g")}${nutri("fat", meal.fat, "g")}</div>
+        <div class="fa-pills"><span>${icons.clipboard} ${meal.min} min</span><span>Medio</span></div>
+      </section>
+    </article>`;
+  }
+
+  function nutri(kind, value, unit) {
+    const macro = macroData[kind];
+    return `<span style="--c:${macro.color}"><i>${macro.icon}</i><b>${value}</b><em>${unit}</em></span>`;
+  }
+
+  function progressScreen() {
+    return `<main class="fa-phone fa-progress">
+      <h1>Progreso</h1>
+      <h2>Visión general</h2>
+      <section class="fa-grid2"><article class="fa-blue-card">Registra tus comidas<br>durante <b>3 días</b></article><article class="fa-stat-card"><span>Peso</span><strong>97,0</strong><em>kg</em><div></div></article></section>
+      <h2>Nutrición</h2>
+      <section class="fa-wide-stat"><span>${icons.flame} Balance calórico</span><strong>-2011 kcal</strong><div></div></section>
+      <button class="fa-fab" type="button" aria-label="Añadir">${icons.plus}</button>
+      ${bottomNav()}
+    </main>`;
+  }
+
+  function placeholderScreen(title) {
+    return `<main class="fa-phone">
+      <h1>${title}</h1>
+      <section class="fa-empty-card"><strong>Disponible en la siguiente fase</strong><p>La navegación ya está montada con la misma estructura visual.</p></section>
+      <button class="fa-fab" type="button" aria-label="Añadir">${icons.plus}</button>
+      ${bottomNav()}
+    </main>`;
+  }
+
+  function onboardingScreen() {
+    return `<main class="fa-onboarding">
+      <header><button type="button">‹</button><div><span></span></div><em>ES</em></header>
+      <section>
+        <h1>¿Cuál es tu nombre?</h1>
+        <p>Lo usaremos para personalizar tu plan y tus recordatorios.</p>
+        <input value="Pau" aria-label="Nombre">
+      </section>
+      <button class="fa-primary" id="finishOnboarding" type="button">Continuar ›</button>
+    </main>`;
+  }
+
+  function addSheet() {
+    return `<div class="fa-overlay" data-close-sheet>
+      <section class="fa-add-sheet" role="dialog" aria-modal="true">
+        <button class="fa-sheet-handle" data-close-sheet type="button" aria-label="Cerrar"></button><h2>Añadir</h2>
+        <div class="fa-add-grid">
+          ${[
+            ["camera", "Escanear mi comida"],
+            ["mic", "Describir mi comida"],
+            ["search", "Buscar"],
+            ["star", "Mis alimentos"],
+            ["walk", "Añadir mi peso"],
+            ["run", "Añadir actividad"]
+          ].map(([icon, label]) => `<button type="button"><span>${icons[icon]}</span><strong>${label}</strong></button>`).join("")}
+        </div>
+      </section>
+    </div>`;
+  }
+
+  function macroSheet(kind) {
+    const m = macroData[kind];
+    const unit = m.unit;
+    return `<div class="fa-overlay fa-detail-overlay" data-close-sheet>
+      <section class="fa-detail-sheet" style="--accent:${m.color}" role="dialog" aria-modal="true">
+        <button class="fa-sheet-handle" data-close-sheet type="button" aria-label="Cerrar"></button>
+        <header><span>${m.icon}</span><b>${m.title}</b></header>
+        <strong class="fa-detail-value">0 <em>${unit}</em></strong>
+        <div class="fa-chart"><b></b><b></b><b></b><b></b><b></b><span></span></div>
+        <h2>Hoy</h2>
+        <article class="fa-today-ring"><div><strong>0</strong><span>/ ${m.target} ${unit}</span></div><p><span>Consumidas</span><b>0 ${unit}</b></p><p><span>Restantes</span><b>${m.target} ${unit}</b></p></article>
+        <h2>${kind === "kcal" ? "Entiende las calorías" : "Para qué sirven las " + m.title.toLowerCase()}</h2>
+        <article class="fa-text-card">${m.body}</article>
+        <h2>Consejos</h2>
+        <article class="fa-list-card">${m.tips.map(t => `<p><span></span><b>${t}</b></p>`).join("")}</article>
+      </section>
+    </div>`;
+  }
+
+  function recipeDetail(index) {
+    const meal = meals[index];
+    sheet = `<div class="fa-overlay fa-recipe-overlay" data-close-sheet>
+      <section class="fa-recipe-detail">
+        <button class="fa-round-back" data-close-sheet type="button">‹</button>
+        <div class="fa-food-hero ${meal.accent}"></div>
+        <h1>${meal.title}</h1>
+        <div class="fa-nutri-row">${nutri("kcal", meal.kcal, "kcal")}${nutri("protein", meal.protein, "g")}${nutri("carbs", meal.carbs, "g")}${nutri("fat", meal.fat, "g")}</div>
+        <article class="fa-list-card"><h2>Ingredientes</h2>${meal.ingredients.map(i => `<p><span></span><b>${i}</b></p>`).join("")}</article>
+        <article class="fa-steps"><h2>Instrucciones</h2>${meal.steps.map((s, i) => `<p><span>${i + 1}</span><b>${s}</b></p>`).join("")}</article>
+        <button class="fa-diary" type="button">${icons.plus} Añadir al diario</button>
+      </section>
+    </div>`;
+    render();
+  }
+
+  function render() {
+    document.body.className = "foodtruck-fud-clone";
+    if (!hasProfile()) {
+      document.body.innerHTML = onboardingScreen();
+      document.querySelector("#finishOnboarding").addEventListener("click", () => {
+        saveProfile();
+        render();
+      });
+      return;
+    }
+    const page = screen === "home" ? homeScreen()
+      : screen === "recipes" ? recipesScreen()
+      : screen === "progress" ? progressScreen()
+      : screen === "friends" ? placeholderScreen("Amigos")
+      : placeholderScreen("Ajustes");
+    document.body.innerHTML = page + (sheet || "");
+    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
+      screen = button.dataset.tab;
+      sheet = null;
+      render();
+    }));
+    document.querySelectorAll(".fa-fab").forEach(button => button.addEventListener("click", () => {
+      sheet = addSheet();
+      render();
+    }));
+    document.querySelectorAll("[data-macro]").forEach(button => button.addEventListener("click", () => {
+      sheet = macroSheet(button.dataset.macro);
+      render();
+    }));
+    document.querySelectorAll("[data-recipe]").forEach(card => card.addEventListener("click", () => recipeDetail(Number(card.dataset.recipe))));
+    document.querySelectorAll("[data-close-sheet]").forEach(el => el.addEventListener("click", event => {
+      if (event.target.closest(".fa-add-sheet, .fa-detail-sheet, .fa-recipe-detail") && !event.target.matches("[data-close-sheet]")) return;
+      sheet = null;
+      render();
+    }));
+  }
+
+  window.addEventListener("load", render);
+})();
