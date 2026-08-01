@@ -1,0 +1,12 @@
+.assetsignore
+.gitignore
+.github/
+.DS_Store
+**/.DS_Store
+**/node_modules
+**/.wrangler
+package.json
+package-lock.json
+wrangler.toml
+worker.ts
+scripts/

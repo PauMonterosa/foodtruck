@@ -1,1 +1,26 @@
 fud-ai-reference/
+
+# Xcode
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+
+# Android Studio / Gradle
+.gradle/
+local.properties
+*.iml
+.idea/
+*.jks
+.cxx/
+
+# Local configuration
+ios/Local.xcconfig
+.DS_Store
+
+# Local runtime/build output
+.claude/
+ios/build-sim/
+.wrangler/
+ios/**/xcuserdata/
